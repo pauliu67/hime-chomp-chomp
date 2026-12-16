@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </ul>
   <p style="margin-top:8px">頭上的對話框會提醒她想吃什麼。餵錯顏色，Hime 會「呸」出來，開心值下降，大樓還會晃一下。</p>
   <h3>同色 3 層連在一起會合體</h3>
-  <p>變成閃亮的超級樓層，同色樓層再貼上去還會繼續長大（×4、×5…）。把超級樓層餵給同色的 Hime 分數大爆發、加 2 秒，她吃飽後還會換一套衣服。合體也會把大樓扶正一點。</p>
+  <p>變成閃亮的超級樓層，同色樓層再貼上去還會繼續長大（×4、×5…）。把超級樓層餵給同色的 Hime 分數大爆發、加 2 秒。合體也會把大樓扶正一點。</p><p style="margin-top:6px">注意：做出跟某隻 Hime 衣服同色的合體（包括超級樓層再長大），她就會換一套衣服、改吃別的顏色。</p>
   <h3>小心大樓會歪</h3>
   <p>一直往同一邊滑，大樓就會往那邊歪，歪過頭會越來越斜，最後整棟倒掉。左右交替著餵、或做出合體，就能把它扶正。底下的水平儀會顯示歪了多少。樓疊太高也會晃。</p>
   <h3>特別樓層</h3>
@@ -304,6 +304,7 @@ function doMerge(i,j){
  const run=blocks.slice(i,j);let L=0;for(const x of run)L+=x.k==='s'?x.L:1;L=Math.min(L,9);
  const y0=run[0].y,y1=run[run.length-1].y+run[run.length-1].h,nb=mk('s',run[0].c,L);
  nb.y=y0;nb.landed=true;nb.fl=1;blocks.splice(i,j-i,nb);
+ const se=E.find(e=>e.want===nb.c);if(se&&!se.swapAt)se.swapAt=.35;
  const p=toS(0,-(y0+y1)/2);
  let killed=0;
  while(blocks[i+1]&&blocks[i+1].k==='x'){crumble(blocks[i+1]);blocks.splice(i+1,1);killed++}
@@ -344,7 +345,7 @@ function eat(e,b){
   if(b.k==='s'){
    const pts=Math.round(100*b.L*b.L*sm*k/10)*10;score+=pts;T=Math.min(T+2,TIME);e.m+=.3+.05*b.L;
    pop(mx,py,`+${pts}`,'#ffd23f',34);pop(mx,py+32,'超級樓層 +2 秒','#fff',15);sparkle(mx,my,'#ffd23f',22);
-   SFX.chomp();SFX.combo(b.L+1);buzz(40);if(!fz)e.swapAt=.55;
+   SFX.chomp();SFX.combo(b.L+1);buzz(40);
   }else{
    const pts=Math.round(50*sm*k/10)*10;score+=pts;e.m+=.12;
    pop(mx,py,`+${pts}`,fz?'#ffd23f':'#fff',22);SFX.chomp();SFX.good(streak);
@@ -369,7 +370,7 @@ function swap(e){
  const used=E.map(x=>x.cos),opts=COS.filter(c=>!used.includes(c)),n=pick(opts);
  e.prev=e.cos;e.cos=n;e.want=COS.indexOf(n);e.sw=.5;
  const p=ePos(e);sparkle(p.x,p.y,'#fff',16);
- if(st==='play'){SFX.swap();toast(`吃飽換裝：${CN[n]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,n,2000)}
+ if(st==='play'){SFX.swap();toast(`合體換裝：${CN[n]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,n,2000)}
 }
 
 /* ---------- effects ---------- */
