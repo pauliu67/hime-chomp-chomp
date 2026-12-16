@@ -31,6 +31,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #tm svg{width:20px;height:20px}
 #tm.low{background:var(--red);color:#fff;animation:beat .5s ease-in-out infinite alternate}
 @keyframes beat{to{transform:scale(1.1)}}
+#tm.up{animation:tup .7s}#tm.dn{animation:tdn .7s}
+@keyframes tup{30%{background:#2f9e57;color:#fff;transform:scale(1.25)}}
+@keyframes tdn{30%{background:#5a0a16;color:#fff;transform:scale(1.25)}}
+#game.tut #pz,#game.tut #stk{display:none!important}
 #hud .r{justify-self:end;display:flex;gap:8px;pointer-events:auto}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--snow);color:var(--red);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0}
 .ib svg{width:22px;height:22px}
@@ -70,12 +74,27 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .big{display:block;width:100%;height:60px;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:23px;font-weight:900;box-shadow:0 5px 0 var(--deep);transition:transform .08s}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
 .alt{display:block;width:100%;height:50px;margin-top:12px;border-radius:16px;border:2px solid #e2cdb6;background:var(--snow);color:var(--ink);font-weight:900;font-size:16px}
+.mrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mrow .alt{margin-top:0}
 .dev{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.4;color:rgba(255,250,242,.82)}
 </style>
 <section class="ov" id="mn">
  <header id="ttl"><h1 aria-label="Hime Chomp Chomp"><span class="w">Hime</span><span class="w">Chomp Chomp</span></h1><p class="sub">阿妹吃大樓</p></header>
- <div class="mbar"><p class="best">最高分 <b id="mb">0</b></p><button class="big" id="go">開始吃！</button><button class="alt" id="how">怎麼玩</button><p class="dev">往左右滑樓層，餵給同色的 Hime。限時 2 分鐘。</p></div>
+ <div class="mbar"><p class="best">最高分 <b id="mb">0</b></p><button class="big" id="go">開始吃！</button><div class="mrow"><button class="alt" id="tutb">新手教學</button><button class="alt" id="how">怎麼玩</button></div><p class="dev">往左右滑樓層，餵給同色的 Hime。限時 2 分鐘。</p></div>
 </section>
+
+<style>
+#tut{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);padding:0 12px;z-index:3;pointer-events:none}
+.tb{pointer-events:auto;background:var(--snow);color:var(--ink);border-radius:18px;padding:10px 14px 12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.tb.pop{animation:drop .3s both}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tst{font-size:13px;color:#8a6a58}
+#tskip{border:0;background:#f3e6d6;color:var(--ink);border-radius:999px;padding:0 14px;height:40px;font-size:14px}
+#tti{margin:2px 0;font-size:19px;line-height:1.25;color:var(--red)}
+#ttx{margin:0;font-size:15px;line-height:1.5;color:#4a3328}
+#tnext{margin-top:10px;height:50px;font-size:19px}
+</style>
+<section id="tut" hidden><div class="tb" id="tb"><div class="th"><span id="tst">教學 1 / 6</span><button id="tskip">跳過教學</button></div><h3 id="tti"></h3><p id="ttx"></p><button class="big" id="tnext" hidden>下一步</button></div></section>
 
 <style>
 .sheet{background:rgba(6,10,24,.55);justify-content:flex-end}
@@ -105,9 +124,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
    <li><img data-sp="reindeer" alt="麋鹿 Hime"><div><b>麋鹿</b><span class="fl" style="background:#b5743f"></span> 棕</div></li>
    <li><img data-sp="snowman" alt="雪人 Hime"><div><b>雪人</b><span class="fl" style="background:#f3f0e8"></span> 白</div></li>
   </ul>
-  <p style="margin-top:8px">頭上的對話框會提醒她想吃什麼。餵錯顏色，Hime 會「呸」出來，開心值下降，大樓還會晃一下。</p>
+  <p style="margin-top:8px">頭上的對話框會提醒她想吃什麼。餵錯顏色，Hime 會「呸」出來：扣 3 秒、開心值下降，大樓還會晃一下。</p>
   <h3>同色 3 層連在一起會合體</h3>
   <p>變成閃亮的超級樓層，同色樓層再貼上去還會繼續長大（×4、×5…）。把超級樓層餵給同色的 Hime 分數大爆發、加 2 秒。合體也會把大樓扶正一點。</p><p style="margin-top:6px">注意：做出跟某隻 Hime 衣服同色的合體（包括超級樓層再長大），她就會換一套衣服、改吃別的顏色。</p>
+  <h3>加時間、扣時間</h3>
+  <ul class="pl"><li>藍色禮物樓：+5 秒</li><li>超級樓層餵給同色 Hime：+2 秒</li><li>餵錯顏色：−3 秒</li></ul>
   <h3>小心大樓會歪</h3>
   <p>一直往同一邊滑，大樓就會往那邊歪，歪過頭會越來越斜，最後整棟倒掉。左右交替著餵、或做出合體，就能把它扶正。底下的水平儀會顯示歪了多少。樓疊太高也會晃。</p>
   <h3>特別樓層</h3>
@@ -184,6 +205,7 @@ let st='menu',helpOpen=false,endCause='time';
 let blocks=[],proj=[],parts=[],pops=[],debris=[],flakes=[],E=[];
 let tilt=0,wob=0,wobV=0,shake=0,time=0,T=TIME,elapsed=0,spawnT=0,score=0,streak=0,bestStreak=0,maxL=0,eaten=0,chain=0,lastMerge=-9,nid=1,cdT=0,dieT=0,dang=false,demoN=0,landSnd=0;
 let best=store.get('best',0),muted=store.get('mute',false);
+let tutI=0,tutB=null,tutPh='',tutW=0,tutAte=false,tutForce=null,tutDone=store.get('tut',false);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- sound ---------- */
@@ -311,7 +333,7 @@ function doMerge(i,j){
  while(i>0&&blocks[i-1].k==='x'){crumble(blocks[i-1]);blocks.splice(i-1,1);i--;killed++}
  chain=time-lastMerge<1.2?chain+1:1;lastMerge=time;
  sparkle(p.x,p.y,COL[nb.c].b,18);shake=Math.max(shake,.15);
- if(st!=='play')return;
+ if(st!=='play'&&st!=='tut')return;
  const pts=(50*L+150*killed)*chain;score+=pts;maxL=Math.max(maxL,L);
  pop(p.x,p.y-6,`合體 ×${L}`,'#ffd23f',26);pop(p.x,p.y+22,`+${pts}${chain>1?`　連鎖 ×${chain}`:''}`,'#fff',17);
  if(killed)pop(p.x,p.y-34,'施工樓清掉了！','#ffe3a3',15);
@@ -334,7 +356,8 @@ function eat(e,b){
  e.ch=.42;
  const C=b.k==='x'?'#999':b.k==='g'?'#3d7fe0':COL[b.c].b;
  burst(mx,my,C,12,190,700,[2,4.5]);
- if(st!=='play'&&st!=='dying'){if(++demoN%4===0)e.swapAt=.4;return}
+ if(st!=='play'&&st!=='dying'&&st!=='tut'){if(++demoN%4===0)e.swapAt=.4;return}
+ if(st==='tut'&&b===tutB)tutAte=true;
  eaten++;
  const fz=e.fz>0,k=fz?2:1,py=p.y-eh*.15;
  if(b.k==='g'){
@@ -354,6 +377,7 @@ function eat(e,b){
   streak=0;e.sh=.5;
   if(b.k==='s'){const pts=30*b.L*b.L;score+=pts;e.m-=.1;pop(mx,py,'不是我的顏色…','#ffc2c2',16);pop(mx,py+24,`+${pts}`,'#fff',16)}
   else{e.m-=.2;tilt+=d*.07;wobV+=d*2;pop(mx,py,'呸！','#ff6b6b',32)}
+  T=Math.max(0,T-3);pop(mx,py-34,'-3 秒','#ff8a8a',22);
   for(let i=0;i<10;i++)parts.push({x:mx,y:my,vx:-d*rnd(120,320),vy:rnd(-260,-60),r:rnd(2,4.5),c:C,l:rnd(.5,.9),m:.9,g:900});
   SFX.bad();buzz([20,40,20]);
  }
@@ -367,10 +391,11 @@ function frenzy(e){
  toast(`${CN[e.cos]} 暴食模式！`,'7 秒內什麼都吃、分數 ×2，往她那邊滑大樓也不會歪',e.cos,2400);SFX.frenzy();buzz([40,30,40]);
 }
 function swap(e){
- const used=E.map(x=>x.cos),opts=COS.filter(c=>!used.includes(c)),n=pick(opts);
+ const used=E.map(x=>x.cos),opts=COS.filter(c=>!used.includes(c));let n=pick(opts);
+ if(st==='tut'&&tutForce&&opts.includes(tutForce)){n=tutForce;tutForce=null}
  e.prev=e.cos;e.cos=n;e.want=COS.indexOf(n);e.sw=.5;
  const p=ePos(e);sparkle(p.x,p.y,'#fff',16);
- if(st==='play'){SFX.swap();toast(`合體換裝：${CN[n]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,n,2000)}
+ if(st==='play'){SFX.swap();toast(`合體換裝：${CN[n]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,n,2000)}else if(st==='tut')SFX.swap();
 }
 
 /* ---------- effects ---------- */
@@ -381,7 +406,7 @@ function crumble(b){const p=toS(0,-(b.y+b.h/2));for(let i=0;i<16;i++)parts.push(
 function pop(x,y,t,c,sz){pops.push({x,y,t,c,sz,l:1.1,m:1.1})}
 let toastT=0,toastKey='';
 function toast(t,s,cos,ms=1800){
- if(t===toastKey&&time-toastT<2.5)return;toastKey=t;toastT=time;
+ if(st==='tut'||(t===toastKey&&time-toastT<2.5))return;toastKey=t;toastT=time;
  $('tt').textContent=t;$('ts').textContent=s;const im=$('ti');if(cos&&SP[cos])im.src=SP[cos].d;else im.removeAttribute('src');
  const el=$('toast');el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),ms);
 }
@@ -396,8 +421,9 @@ function hit(p){
  return null;
 }
 cv.addEventListener('pointerdown',e=>{
- if(st!=='play')return;e.preventDefault();
+ if(st!=='play'&&st!=='tut')return;e.preventDefault();
  const p=ptr(e),b=hit(p);if(!b)return;
+ if(st==='tut'&&(tutPh!=='do'||b!==tutB)){if(tutPh==='do')pop(p.x,p.y-24,'按住發亮的那一層','#ffe27a',16);return}
  try{cv.setPointerCapture(e.pointerId)}catch(_){}
  b.held=true;drags.set(e.pointerId,{b,x0:p.x,lx:p.x,lt:performance.now(),vx:0,w:false});
 });
@@ -412,9 +438,13 @@ cv.addEventListener('pointermove',e=>{
 });
 function release(id){
  const d=drags.get(id);if(!d)return;drags.delete(id);const b=d.b;b.held=false;
- if(st!=='play'||!blocks.includes(b))return;
+ if((st!=='play'&&st!=='tut')||!blocks.includes(b))return;
  const dx=b.dx;
- if(b.k!=='x'&&(Math.abs(dx)>36||(Math.abs(d.vx)>420&&Math.abs(dx)>10)))fling(b,Math.sign(dx));
+ if(b.k!=='x'&&(Math.abs(dx)>36||(Math.abs(d.vx)>420&&Math.abs(dx)>10))){
+  const sd=st==='tut'?TUT[tutI].dir:0;
+  if(sd&&Math.sign(dx)!==sd){const q=toS(0,-(b.y+b.h/2));pop(q.x,q.y-30,sd>0?'往右滑喔！':'往左滑喔！','#ffe27a',20);return}
+  fling(b,Math.sign(dx));
+ }
 }
 cv.addEventListener('pointerup',e=>release(e.pointerId));
 cv.addEventListener('pointercancel',e=>release(e.pointerId));
@@ -558,9 +588,19 @@ function drawTower(){
  ctx.save();ctx.translate(LW/2,GY);ctx.rotate(ang());
  rr(ctx,-TW/2-10,-2,TW+20,12,4);ctx.fillStyle='#3a2f52';ctx.fill();
  const last=blocks[blocks.length-1];
- for(const b of blocks)drawFloor(ctx,b,-TW/2+b.dx,-(b.y+b.h),TW,b.h);
+ for(const b of blocks){drawFloor(ctx,b,-TW/2+b.dx,-(b.y+b.h),TW,b.h);if(st==='tut'&&b===tutB&&tutPh==='do'){const a=.5+.5*Math.sin(time*6);ctx.save();ctx.shadowColor='#ffe27a';ctx.shadowBlur=16;rr(ctx,-TW/2+b.dx-3,-(b.y+b.h)-3,TW+6,b.h+6,9);ctx.lineWidth=4;ctx.strokeStyle=`rgba(255,226,122,${.55+.45*a})`;ctx.stroke();ctx.restore()}}
  let top=null;for(const b of blocks)if(b.landed)top=b;
  if(top&&!top.held){const y=-(top.y+top.h);ctx.fillStyle='#7a5a3a';ctx.fillRect(top.dx-1.5,y-16,3,16);ctx.fillStyle='#ffd23f';star(ctx,top.dx,y-20,10,4.2);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#c98a00';ctx.stroke()}
+ ctx.restore();
+}
+function drawHand(){
+ if(st!=='tut'||tutPh!=='do'||!tutB||!blocks.includes(tutB)||tutB.held)return;
+ const s=TUT[tutI],p=toS(0,-(tutB.y+tutB.h/2)),cyc=time/1.5,t=cyc%1,d=s.dir||(Math.floor(cyc)%2?1:-1);
+ const k=clamp((t-.15)/.55,0,1),e=k*k*(3-2*k),x=p.x+d*e*120,y=p.y+8,a=t<.1?t/.1:t>.85?Math.max(0,(1-t)/.15):1;
+ ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';
+ ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.setLineDash([2,9]);ctx.beginPath();ctx.moveTo(p.x,y);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(time*8),0,7);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#c8192f';ctx.stroke();
  ctx.restore();
 }
 function drawLevel(){
@@ -582,6 +622,7 @@ function draw(){
   ctx.save();ctx.translate(x,y);ctx.rotate(q.a0*(1-t)+q.d*t*.9);ctx.scale(s,s);drawFloor(ctx,q.b,-TW/2,-q.b.h/2,TW,q.b.h);ctx.restore();
  }
  for(const d of debris){ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);drawFloor(ctx,d.b,-TW/2,-d.b.h/2,TW,d.b.h);ctx.restore()}
+ drawHand();
  for(const p of parts){ctx.globalAlpha=Math.min(1,p.l/p.m*1.5);ctx.fillStyle=p.c;if(p.st){star(ctx,p.x,p.y,p.r,p.r*.4,4,time*3);ctx.fill()}else if(p.sq){ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r)}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}
  ctx.globalAlpha=1;
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -597,11 +638,11 @@ function draw(){
 let hs=-1,ht=-1,hk=-1;
 function hud(){
  if(score!==hs){hs=score;$('sc').textContent=score.toLocaleString()}
- const t=Math.ceil(T);if(t!==ht){ht=t;$('tmv').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;$('tm').classList.toggle('low',t<=10&&st==='play');if(st==='play'&&t<=10&&t>0)SFX.tick()}
+ const t=Math.ceil(T);if(t!==ht){const df=t-ht;if(ht>=0&&Math.abs(df)>=2&&Math.abs(df)<=10&&(st==='play'||st==='tut')){const m=$('tm');m.classList.remove('up','dn');void m.offsetWidth;m.classList.add(df>0?'up':'dn');clearTimeout(hud.h);hud.h=setTimeout(()=>m.classList.remove('up','dn'),750)}ht=t;$('tmv').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;$('tm').classList.toggle('low',t<=10&&st==='play');if(st==='play'&&t<=10&&t>0)SFX.tick()}
  const k=streak>=2?streak:0;if(k!==hk){hk=k;const c=$('stk');c.hidden=!k;if(k)c.textContent=`連吃 ${k}　×${(1+Math.min(k,20)*.1).toFixed(1)}`}
 }
 function ui(){
- $('game').className=st==='menu'?'menu':st==='over'?'over':'play';
+ $('game').className=st==='menu'?'menu':st==='over'?'over':st==='tut'?'play tut':'play';$('tut').hidden=st!=='tut';
  $('mn').hidden=st!=='menu'||helpOpen;$('hp').hidden=!helpOpen;$('cd').hidden=st!=='cd';$('ps').hidden=st!=='pause';$('ov').hidden=st!=='over';
 }
 function start(){
@@ -609,11 +650,49 @@ function start(){
 }
 let lastN=0;
 function toMenu(){st='menu';helpOpen=false;reset(true);$('mb').textContent=best.toLocaleString();ui()}
-function pause(){if(st!=='play')return;st='pause';for(const id of [...drags.keys()])release(id);ui()}
-$('go').onclick=start;$('hpgo').onclick=start;$('again').onclick=start;$('rst').onclick=start;
+let pFrom='play';
+function pause(){if(st!=='play'&&st!=='cd')return;pFrom=st;st='pause';for(const id of [...drags.keys()])release(id);ui()}
+const go=()=>tutDone?start():tutStart();
+$('go').onclick=go;$('hpgo').onclick=go;$('again').onclick=start;$('rst').onclick=start;
+$('tutb').onclick=tutStart;$('tskip').onclick=tutEnd;$('tnext').onclick=tutEnd;
 $('how').onclick=()=>{helpOpen=true;ui()};$('hpx').onclick=()=>{helpOpen=false;ui()};
-$('pz').onclick=pause;$('rs').onclick=()=>{if(st==='pause'){st='play';ac();ui()}};
+$('pz').onclick=pause;$('rs').onclick=()=>{if(st==='pause'){st=pFrom;ac();ui()}};
 $('phm').onclick=toMenu;$('ohm').onclick=toMenu;
+/* ---------- tutorial ---------- */
+function tSet(list){
+ for(const b of blocks){const p=toS(0,-(b.y+b.h/2));sparkle(p.x,p.y,'#fff',4)}
+ blocks=[];let y=0;
+ for(const it of list){const b=it==='g'?mk('g',0):typeof it==='object'?mk('s',it.s,it.L):mk('n',it);b.y=y;b.landed=true;b.fl=.8;y+=b.h;blocks.push(b)}
+}
+function tAdd(it){const b=it==='g'?mk('g',0):mk('n',it),top=blocks[blocks.length-1];b.y=Math.max(GY+24,top?top.y+top.h+8:0);b.vy=120;blocks.push(b);return b}
+const TUT=[
+ {t:'餵 Hime 吃樓層',d:'按住發亮的紅色樓層往右滑，餵給想吃紅色的聖誕老人 Hime。',ok:'餵對顏色就能得分，連續餵對還有連吃加成。',dir:1,
+  go(){tSet([3,1,0,3]);return blocks[2]},done:()=>tutAte},
+ {t:'做出合體',d:'再把發亮的紅色樓層往右餵掉，上下的白色樓層就會連成 3 層。',ok:'合體了！同色 3 層變成超級樓層，還能把歪掉的大樓扶正。',dir:1,
+  go(){tSet([1,3,0,3,3,1]);return blocks[2]},done:()=>tutAte&&blocks.some(b=>b.k==='s'&&b.c===3)},
+ {t:'同色合體會換裝',d:'把棕色樓層往左餵給麋鹿 Hime，3 層紅色就會合體。做出跟 Hime 衣服同色的合體，她就會換裝。',ok:'聖誕老人 Hime 換成雪人 Hime，右邊現在改吃白色了。',dir:-1,
+  go(){tutForce='snowman';tSet([{s:3,L:3},0,2,0,0]);return blocks[2]},done:()=>tutAte&&E[1].cos==='snowman'&&E[1].sw<=0&&!E[1].swapAt},
+ {t:'超級樓層 +2 秒',d:'把白色超級樓層往右滑，餵給雪人 Hime：同色超級樓層分數大爆發，時間 +2 秒。',ok:'看上面的時間，多了 2 秒！',dir:1,
+  go(){const r=E[1];if(r.cos!=='snowman'){r.prev=r.cos;r.cos='snowman';r.want=3}let b=blocks.find(x=>x.k==='s'&&x.c===3);if(!b){tSet([{s:3,L:3}]);b=blocks[0]}return b},done:()=>tutAte},
+ {t:'禮物樓 +5 秒',d:'藍色禮物樓從天上掉下來了！往左或往右滑都可以，時間 +5 秒。',ok:'時間 +5 秒！遊戲中禮物樓會隨機出現。',dir:0,
+  go(){return tAdd('g')},done:()=>tutAte},
+ {t:'小心扣時間',d:'餵錯顏色 Hime 會呸出來：扣 3 秒，大樓還會晃。一直往同一邊滑大樓會歪，底下的水平儀變紅就往另一邊滑，歪太多整棟會倒。',info:true,btn:'開始吃！'}
+];
+function tutStart(){ac();helpOpen=false;reset(false);blocks=[];E=[mkE(-1,'reindeer'),mkE(1,'santa')];T=100;st='tut';ui();tutGo(0)}
+function tutGo(i){
+ if(i>=TUT.length)return tutEnd();
+ tutI=i;tutPh='do';tutAte=false;const s=TUT[i];tutB=s.go?s.go():null;
+ $('tst').textContent=`教學 ${i+1} / ${TUT.length}`;$('tti').textContent=s.t;$('ttx').textContent=s.d;$('tnext').hidden=!s.info;if(s.btn)$('tnext').textContent=s.btn;
+ const tb=$('tb');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop');
+}
+function tutOk(){tutPh='ok';tutW=2.2;$('tti').textContent='做得好！';$('ttx').textContent=TUT[tutI].ok}
+function tutEnd(){tutDone=true;store.set('tut',true);tutB=null;start()}
+function updTut(dt){
+ tilt=0;physics(dt);merges();
+ const s=TUT[tutI];
+ if(tutPh==='do'&&s.done&&s.done())tutOk();
+ else if(tutPh==='ok'){tutW-=dt;if(tutW<=0)tutGo(tutI+1)}
+}
 function sndUI(){$('sndw').hidden=muted;$('sndx').hidden=!muted}
 $('snd').onclick=()=>{muted=!muted;store.set('mute',muted);sndUI();ac()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -625,6 +704,7 @@ function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;time+=dt;
  if(st==='play')update(dt);
  else if(st==='menu')updMenu(dt);
+ else if(st==='tut')updTut(dt);
  else if(st==='cd'){physics(dt);cdT-=dt;const n=Math.ceil(cdT);if(n!==lastN){lastN=n;const el=$('cdn');el.textContent=n>0?n:'開吃！';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(n>0)SFX.tick()}if(cdT<=-.35){st='play';ui();toast('往左右滑樓層！','餵給想吃那個顏色的 Hime','',2600)}}
  else if(st==='dying'){physics(dt);dieT-=dt;if(dieT<=0)endGame()}
  if(st!=='pause')updFx(dt);
