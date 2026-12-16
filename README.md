@@ -1,5 +1,7 @@
 # Hime Chomp Chomp
 
+線上玩：https://hime-chomp-chomp.onrender.com
+
 Hime就是阿妹。阿妹吃大樓：中間的大樓會一直從天上掉下新樓層，把樓層往左或往右滑，餵給想吃同色樓層的 Hime。
 
 - 聖誕老人 Hime 吃紅、聖誕樹 Hime 吃綠、麋鹿 Hime 吃棕、雪人 Hime 吃白
