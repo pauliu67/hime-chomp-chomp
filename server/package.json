@@ -6,8 +6,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.js",
-    "postinstall": "timeout 1800 bash tools/voice.sh || true"
+    "start": "node server.js"
   },
   "dependencies": {
     "pg": "^8.13.1"

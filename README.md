@@ -37,3 +37,7 @@ Hime就是阿妹。阿妹吃大樓：中間的大樓會一直從天上掉下新�
 - 手機用手指滑，電腦用滑鼠拖
 
 整個遊戲就是一個 `index.html`，以靜態網站部署即可。
+
+## Credits
+
+Voice: VOICEVOX:満別花丸 (opening shout 「くいしんぼうひめ、ヒメ！」, cheers 「ヒメ、がんばれー！」 and 「ヒメヒメ、ドッグ！」), used under the VOICEVOX voice-model terms.
