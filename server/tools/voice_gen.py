@@ -23,8 +23,8 @@ try:
                 if '満別花丸' in c.name:
                     for s in c.styles:
                         if s.name == '元気': style = s.id
-            if style is not None and not getattr(syn, '_vvx_loaded', False):
-                syn.load_voice_model(m); syn._vvx_loaded = True; print('VVX-PY: loaded', os.path.basename(vvm), [(c.name, [(x.name, x.id) for x in c.styles]) for c in metas], 'style', style); break
+            if style is not None:
+                syn.load_voice_model(m); print('VVX-PY: loaded', os.path.basename(vvm), [(c.name, [(x.name, x.id) for x in c.styles]) for c in metas], 'style', style); break
     if style is None: raise SystemExit('VVX-PY: 満別花丸 元気 not found')
     q = syn.create_audio_query(TEXT, style)
     print('VVX-PY: query defaults', q.speed_scale, q.pitch_scale, q.intonation_scale, q.volume_scale)
