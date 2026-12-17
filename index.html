@@ -1092,20 +1092,22 @@ function ui(){
  $('game').className=st==='menu'?'menu':st==='over'?'over':st==='tut'?'play tut':'play';$('tut').hidden=st!=='tut';
  musicSet(['cd','play','tut','dying'].includes(st)||(st==='menu'&&menuBgm&&!helpOpen));
  $('pz').classList.toggle('on',st==='pause');$('pz').setAttribute('aria-label',t(st==='pause'?'rs':'pz'));
- $('mn').hidden=st!=='menu'||helpOpen||lbOpen;$('hp').hidden=!helpOpen;$('cd').hidden=st!=='cd';$('ps').hidden=st!=='pause';$('ov').hidden=st!=='over'||lbOpen;$('lbs').hidden=!lbOpen;
+ $('mn').hidden=st!=='menu'||helpOpen||lbOpen;try{onUi&&onUi()}catch(e){}$('hp').hidden=!helpOpen;$('cd').hidden=st!=='cd';$('ps').hidden=st!=='pause';$('ov').hidden=st!=='over'||lbOpen;$('lbs').hidden=!lbOpen;
 }
 function start(){
  ac();helpOpen=false;lbOpen=false;contUsed=false;reset(false);st='cd';cdT=3;lastN=0;ui();
 }
 let lastN=0;
-function toMenu(){lbWake();st='menu';helpOpen=false;lbOpen=false;reset(true);$('mb').textContent=curBest().toLocaleString();menuRank();ui()}
+let onMenu=null,onUi=null;
+function toMenu(){lbWake();st='menu';helpOpen=false;lbOpen=false;reset(true);$('mb').textContent=curBest().toLocaleString();menuRank();try{onMenu&&onMenu()}catch(e){}ui()}
 let pFrom='play';
 function pause(){if(st!=='play'&&st!=='cd')return;pFrom=st;st='pause';for(const id of [...drags.keys()])release(id);ui()}
 const go=()=>tutDone?start():tutStart();
 function setMode(m){mode=m;store.set('mode',m);$('mE').setAttribute('aria-checked',m==='endless');$('mT').setAttribute('aria-checked',m==='timed');$('mb').textContent=curBest().toLocaleString();$('mdev').textContent=t(m==='endless'?'devE':'devT');ht=-1;menuRank()}
 $('mE').onclick=()=>setMode('endless');$('mT').onclick=()=>setMode('timed');
-$('go').onclick=go;$('hpgo').onclick=go;$('again').onclick=start;$('rst').onclick=start;
-$('tutb').onclick=tutStart;$('tskip').onclick=tutEnd;$('tnext').onclick=tutEnd;
+let gate=f=>f;
+$('go').onclick=()=>gate(go);$('hpgo').onclick=()=>gate(go);$('again').onclick=start;$('rst').onclick=start;
+$('tutb').onclick=()=>gate(tutStart);$('tskip').onclick=tutEnd;$('tnext').onclick=tutEnd;
 $('how').onclick=()=>{helpOpen=true;ui()};$('hpx').onclick=()=>{helpOpen=false;ui()};
 const resume=()=>{if(st==='pause'){st=pFrom;ac();ui()}};
 $('pz').onclick=()=>st==='pause'?resume():pause();$('rs').onclick=resume;
@@ -1289,14 +1291,22 @@ function boot(d){
   const on=()=>{if(ctx.state==='running')fin(true)};
   try{ctx.addEventListener('statechange',on);ctx.resume().then(on).catch(()=>{})}catch(e){}setTimeout(()=>fin(ctx.state==='running'),ms)};
  // Hime shouts her name together with the logo. pop: 'menu' = title drops in, 'repop' = opening logo pops again, 'logo' = with the opening logo, '' = no animation
- const hello=pop=>{if(shouted||busy)return;if(muted){menuBgm=true;try{ui()}catch(e){}return}busy=true;const t=performance.now();
-  whenLive(ok=>{busy=false;if(!ok||shouted)return;shouted=true;
+ const hello=(pop,then)=>{const next=()=>{if(then){const f=then;then=null;f()}};
+  if(shouted||busy){next();return}if(muted){menuBgm=true;try{ui()}catch(e){}next();return}busy=true;const t=performance.now();
+  whenLive(ok=>{busy=false;if(!ok||shouted){next();return}shouted=true;want=false;
    if(pop==='menu'){const tt=$('ttl');if(tt){tt.classList.remove('boing');void tt.offsetWidth;tt.classList.add('boing')}}
    else if(pop==='repop'||(pop==='logo'&&performance.now()-t>150)){const tl=ie.isConnected&&ie.querySelector('.itl');if(tl){tl.classList.remove('again');void tl.offsetWidth;tl.classList.add('again')}}
-   sfxNow(()=>SFX.combo(2));shout(()=>{menuBgm=true;ui()})})};
- // the first touch anywhere turns sound on: on the main screen the title drops in with the shout; if that touch already started a game, she shouts as it begins
- document.addEventListener('pointerup',()=>{if(shouted||document.body.classList.contains('intro'))return;speechUnlock();setTimeout(()=>{if(shouted)return;if(st==='menu')hello('menu');else if(st==='cd'||st==='tut'||st==='play')hello('')},60)},{capture:true});
- // coming back to the main screen (other app / other tab / back button): the title drops in and she shouts again
+   sfxNow(()=>SFX.combo(2));shout(()=>{menuBgm=true;ui();next()})})};
+ const menuVisible=()=>st==='menu'&&!helpOpen&&!lbOpen&&!document.body.classList.contains('intro');
+ let want=false;
+ // the first touch turns sound on: if the main screen is showing, its title drops in with the shout; if a panel covers it, that happens when the panel closes
+ document.addEventListener('pointerup',()=>{if(shouted||document.body.classList.contains('intro'))return;speechUnlock();setTimeout(()=>{if(shouted)return;if(menuVisible())hello('menu');else if(st==='menu')want=true},60)},{capture:true});
+ onUi=()=>{if(want&&!shouted&&!busy&&menuVisible()){want=false;requestAnimationFrame(()=>hello('menu'))}};
+ // pressing 開始吃！ (or the tutorial) before she has shouted: title drop + shout on the main screen, then the game starts
+ let starting=false;
+ gate=f=>{if(starting)return;if(shouted||muted||!AC){f();return}starting=true;if(helpOpen||lbOpen){helpOpen=false;lbOpen=false;ui()}speechUnlock();hello('menu',()=>{starting=false;f()})};
+ // back on the main screen from a game (pause → 回主畫面, GAME OVER → home): the title drops in and she shouts again; music comes after
+ onMenu=()=>{shouted=false;busy=false;menuBgm=false;want=false;requestAnimationFrame(()=>{if(menuVisible())hello('menu')})};
  onBack=()=>{if(!awayAt||st!=='menu'||document.body.classList.contains('intro'))return;shouted=false;busy=false;menuBgm=false;setTimeout(()=>{if(!document.hidden&&st==='menu')hello('menu')},250)};
  if(new URLSearchParams(location.search).has('nointro')){ie.remove()}else{document.body.classList.add('intro');
   const endI=()=>{if(!ie.isConnected||ie.classList.contains('done'))return;ie.classList.add('done');document.body.classList.remove('intro');setTimeout(()=>ie.remove(),420)};
