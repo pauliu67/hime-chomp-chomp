@@ -129,7 +129,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <h3>心情值：別讓 Hime 生氣</h3>
   <p>Hime 下方的愛心條是心情值。餵對顏色會上升；餵錯會被「呸」出來、扣 3 秒、心情下降；太久沒餵也會慢慢掉。心情歸零她會生氣，這時快餵她想吃的顏色就能消氣，不然過一下她就會去撞大樓，大樓可能整棟倒掉。</p>
   <h3>合體與閃亮樓層</h3>
-  <p>同色 3 層以上連在一起會合體，變成一層銅色閃亮樓層，還會把大樓扶正一點。3 個同等級的閃亮樓層連在一起會升級：銅 → 銀 → 金 → 鑽石；3 個鑽石連在一起會進入 10 秒超級時間，所有分數 ×3。</p>
+  <p>同色 3 層以上連在一起會合體，變成一層銅色閃亮樓層，還會把大樓扶正一點。<b>閃亮樓層夾在中間不會擋住同色合體</b>：同色樓層隔著閃亮樓層也算連在一起，合體多出的銅會跟原本的閃亮樓層排在一起，湊滿 3 個同等級就馬上升級，形成連段，連段越多分數倍率越高。3 個同等級的閃亮樓層連在一起會升級：銅 → 銀 → 金 → 鑽石；3 個鑽石連在一起會進入 10 秒超級時間，所有分數 ×3。</p>
   <p style="margin-top:6px">閃亮樓層餵給哪一隻 Hime 都可以：拿大量分數，還會發動她的特殊能力。等級越高持續越久：銅 5 秒、銀 8 秒、金 12 秒、鑽石 16 秒。</p>
   <h3>四種特殊能力</h3>
   <ul class="pl"><li><b>聖誕老人・時間暫停</b>：計時停止，另一隻 Hime 睡著，餵她什麼都不會生氣。</li><li><b>聖誕樹・彩燈升級</b>：這段時間做出的合體直接變成銀。</li><li><b>麋鹿・穩如泰山</b>：大樓馬上扶正，而且不會歪。</li><li><b>雪人・什麼都吃</b>：她什麼顏色都吃，分數 ×2。</li></ul>
@@ -211,7 +211,7 @@ let st='menu',helpOpen=false,endCause='time';
 let blocks=[],proj=[],parts=[],pops=[],debris=[],flakes=[],E=[];
 let tilt=0,wob=0,wobV=0,shake=0,time=0,T=TIME,elapsed=0,spawnT=0,score=0,streak=0,bestStreak=0,maxL=0,eaten=0,chain=0,lastMerge=-9,nid=1,cdT=0,dieT=0,dang=false,demoN=0,landSnd=0;
 let best=store.get('best',0),muted=store.get('mute',false);
-let megaT=0,lastAtk=-9;
+let megaT=0,lastAtk=-9,cbs=[],cbN=0;
 let tutI=0,tutB=null,tutPh='',tutW=0,tutAte=false,tutForce=null,tutDone=store.get('tut',false);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 
@@ -236,9 +236,10 @@ const SFX={
  stone(){tone(170,.08,'square',.06)},
  swap(){tone(880,.1,'sine',.1,0,1320);tone(1320,.12,'sine',.08,.08,1760)},
  warn(){tone(320,.35,'sawtooth',.05,0,190)},
- hit(){noise(.5,.45,500);tone(70,.5,'sawtooth',.15,0,35)}
+ hit(){noise(.5,.45,500);tone(70,.5,'sawtooth',.15,0,35)},
+ banner(){noise(.25,.12,1400,0,.6,'bandpass');tone(392,.3,'triangle',.07,0,784)}
 };
-const buzz=p=>{try{if(!muted&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+const buzz=p=>{try{if(muted||!navigator.vibrate||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;navigator.vibrate(p)}catch(e){}};
 
 /* ---------- layout ---------- */
 function resize(){
@@ -283,7 +284,7 @@ function toS(lx,ly){const A=ang(),c=Math.cos(A),s=Math.sin(A);return{x:LW/2+lx*c
 function stackH(){let h=0;for(const b of blocks)h+=b.h;return h}
 
 function reset(attract){
- blocks=[];proj=[];parts=[];pops=[];debris=[];drags.clear();
+ blocks=[];proj=[];parts=[];pops=[];debris=[];cbs=[];drags.clear();
  tilt=0;wob=0;wobV=0;shake=0;T=TIME;elapsed=0;spawnT=attract?1:1.2;score=0;streak=0;bestStreak=0;maxL=0;eaten=0;chain=0;lastMerge=-9;dang=false;demoN=0;megaT=0;lastAtk=-9;
  const a=COS.slice().sort(()=>Math.random()-.5);E=[mkE(-1,a[0]),mkE(1,a[1])];
  let y=0;
@@ -318,61 +319,80 @@ function physics(dt){
  }
 }
 function merges(){
- let i=0;
- while(i<blocks.length){
-  const b=blocks[i];
-  if(!b.landed)break;
-  if(b.held||b.k==='g'){i++;continue}
-  let j=i+1;
-  while(j<blocks.length){const o=blocks[j];if(!o.landed||o.held||o.k!==b.k||(b.k==='n'&&o.c!==b.c)||(b.k==='m'&&o.L!==b.L))break;j++}
-  if(j-i>=3){if(b.k==='n')doMerge(i,j);else if(b.k==='m')doUpgrade(i,j);else doCat(i,j);return}
+ const n=blocks.length,ok=o=>o.landed&&!o.held&&!o.cb;
+ // colour runs: shiny floors in between do not break the run
+ for(let i=0;i<n;i++){
+  const b=blocks[i];if(!b.landed)break;
+  if(!ok(b)||b.k!=='n')continue;
+  let cnt=1,last=i;
+  for(let j=i+1;j<n;j++){const o=blocks[j];if(!ok(o))break;if(o.k==='n'&&o.c===b.c){cnt++;last=j}else if(o.k!=='m')break}
+  if(cnt>=3){startCombo(i,last+1,'c',b.c);return}
+ }
+ // shiny upgrades and finished construction: 3 alike in a row
+ for(let i=0;i<n;){
+  const b=blocks[i];if(!b.landed)break;
+  if(!ok(b)||(b.k!=='m'&&b.k!=='x')){i++;continue}
+  let j=i+1;while(j<n){const o=blocks[j];if(!ok(o)||o.k!==b.k||(b.k==='m'&&o.L!==b.L))break;j++}
+  if(j-i>=3){startCombo(i,j,b.k==='m'?'u':'x',b.L);return}
   i=j;
  }
 }
-function clearStones(i){let k=0;while(blocks[i+1]&&blocks[i+1].k==='x'){crumble(blocks[i+1]);blocks.splice(i+1,1);k++}while(i>0&&blocks[i-1].k==='x'){crumble(blocks[i-1]);blocks.splice(i-1,1);i--;k++}return k}
-const mult=()=>megaT>0?3:1;
-const pwOn=k=>E.some(e=>e.pt>0&&e.pw===k);
-const asleep=e=>E.some(o=>o!==e&&o.pt>0&&o.pw==='stop');
+function startCombo(i,j,type,v){
+ const id=++cbN,d=type==='c'?.85:type==='u'?.75:.6;
+ for(const b of blocks.slice(i,j))b.cb=id;
+ cbs.push({id,type,v,t:d,d});
+ if(type==='c'){const se=E.find(e=>e.want===v);if(se&&!se.swapAt)se.swapAt=.3}
+ SFX.banner();
+}
+function updCombos(dt){
+ for(let k=cbs.length-1;k>=0;k--){const cb=cbs[k];cb.t-=dt;if(cb.t<=0){cbs.splice(k,1);resolve(cb)}}
+}
+function resolve(cb){
+ const grp=blocks.filter(b=>b.cb===cb.id);if(!grp.length)return;
+ let s=blocks.indexOf(grp[0]);
+ const y0=grp[0].y,ld=grp[0].landed,yT=grp[grp.length-1].y+grp[grp.length-1].h,p=toS(0,-(y0+yT)/2);
+ let seg=[],pts=0,big='',col='#ffd23f',small='',mega=false;
+ if(cb.type==='c'){
+  const t=pwOn('up')?2:1,nb=mk('m',-1,t),nc=grp.filter(b=>b.k==='n').length;nb.fl=1;
+  seg=[...grp.filter(b=>b.k==='m'),nb].sort((a,b)=>b.L-a.L);
+  for(const b of grp)if(b.k==='n'){const q=toS(0,-(b.y+b.h/2));burst(q.x,q.y,COL[b.c].b,8,220,500,[3,6])}
+  pts=100*nc;big=`合體！${TIER[t].n}色閃亮樓層`;maxL=Math.max(maxL,t);
+  if(grp.some(b=>b.k==='m'))small='隔著閃亮樓層連起來了！';
+  sparkle(p.x,p.y,COL[cb.v].b,18);SFX.combo(nc);
+ }else if(cb.type==='u'){
+  const t=cb.v;
+  if(t>=4){for(const b of grp){const q=toS(0,-(b.y+b.h/2));sparkle(q.x,q.y,'#bff4ff',14)}pts=20000;big='鑽石三連！超級時間';col='#bff4ff';mega=true}
+  else{const nb=mk('m',-1,t+1);nb.fl=1;seg=[nb];pts=[0,0,500,1500,5000][t+1];big=`升級！${TIER[t+1].n}色閃亮樓層`;maxL=Math.max(maxL,t+1);sparkle(p.x,p.y,TIER[t+1].b,24)}
+  SFX.combo(t+4);
+ }else{
+  for(const b of grp)crumble(b);
+  let up=0;for(const b of blocks)if(b.k==='m'&&b.L<4&&!b.cb){b.L++;b.fl=1;up++;maxL=Math.max(maxL,b.L)}
+  pts=500;big='施工完成！';col='#ffe3a3';small=up?`${up} 層閃亮樓層升一級`:'';SFX.combo(5);
+ }
+ blocks.splice(s,grp.length,...seg);
+ let y=y0;for(const b of seg){b.y=y;b.vy=0;b.landed=ld;b.cb=0;y+=b.h}
+ let killed=0;
+ if(cb.type!=='x'){
+  const e=s+seg.length-1;
+  while(blocks[e+1]&&blocks[e+1].k==='x'&&!blocks[e+1].cb){crumble(blocks[e+1]);blocks.splice(e+1,1);killed++}
+  while(s>0&&blocks[s-1].k==='x'&&!blocks[s-1].cb){crumble(blocks[s-1]);blocks.splice(s-1,1);s--;killed++}
+ }
+ if(killed&&!small)small='施工樓清掉了！';
+ combo(p,pts+150*killed,big,small,col);
+ if(mega&&(st==='play'||st==='tut')){megaT=10;toast('超級時間！','10 秒內所有分數 ×3','',2400);SFX.frenzy()}
+ buzz(mega?[40,30,40,30,60]:30);
+}
 function combo(p,pts,big,small,col){
- chain=time-lastMerge<1.2?chain+1:1;lastMerge=time;shake=Math.max(shake,.15);
+ chain=time-lastMerge<2.5?chain+1:1;lastMerge=time;shake=Math.max(shake,.15);
  if(st!=='play'&&st!=='tut')return;
  const v=pts*chain*mult();score+=v;
- pop(p.x,p.y-8,big,col,21);pop(p.x,p.y+20,`+${v.toLocaleString()}${chain>1?`　連鎖 ×${chain}`:''}`,'#fff',17);
+ pop(p.x,p.y-8,big,col,21);pop(p.x,p.y+20,`+${v.toLocaleString()}${chain>1?`　連段 ×${chain}`:''}`,'#fff',17);
  if(small)pop(p.x,p.y-36,small,'#ffe3a3',15);
  tilt*=.55;if(Math.abs(tilt)<.06)tilt=0;
 }
-function doMerge(i,j){
- const run=blocks.slice(i,j),n=run.length,c=run[0].c,t=pwOn('up')?2:1;
- const y0=run[0].y,y1=run[n-1].y+run[n-1].h,nb=mk('m',-1,t);
- nb.y=y0;nb.landed=true;nb.fl=1;blocks.splice(i,n,nb);
- const se=E.find(e=>e.want===c);if(se&&!se.swapAt)se.swapAt=.35;
- const p=toS(0,-(y0+y1)/2),killed=clearStones(i);
- sparkle(p.x,p.y,COL[c].b,18);maxL=Math.max(maxL,t);
- combo(p,100*n+150*killed,`合體！${TIER[t].n}色閃亮樓層`,killed?'施工樓清掉了！':'','#ffd23f');
- SFX.combo(n);buzz(25);
-}
-function doUpgrade(i,j){
- const run=blocks.slice(i,j),n=run.length,t=run[0].L,y0=run[0].y,y1=run[n-1].y+run[n-1].h,p=toS(0,-(y0+y1)/2);
- if(t>=4){
-  for(const b of run){const q=toS(0,-(b.y+b.h/2));sparkle(q.x,q.y,'#bff4ff',14)}
-  blocks.splice(i,n);
-  combo(p,20000,'鑽石三連！超級時間','','#bff4ff');
-  if(st==='play'||st==='tut'){megaT=10;toast('超級時間！','10 秒內所有分數 ×3','',2400)}
-  SFX.frenzy();buzz([40,30,40,30,60]);return;
- }
- const nb=mk('m',-1,t+1);nb.y=y0;nb.landed=true;nb.fl=1;blocks.splice(i,n,nb);
- const killed=clearStones(i);
- sparkle(p.x,p.y,TIER[t+1].b,24);maxL=Math.max(maxL,t+1);
- combo(p,[0,0,500,1500,5000][t+1],`升級！${TIER[t+1].n}色閃亮樓層`,killed?'施工樓清掉了！':'','#ffd23f');
- SFX.combo(t+4);buzz(30);
-}
-function doCat(i,j){
- const run=blocks.slice(i,j),p=toS(0,-(run[0].y+run[run.length-1].y+run[run.length-1].h)/2);
- for(const b of run)crumble(b);blocks.splice(i,j-i);
- let up=0;for(const b of blocks)if(b.k==='m'&&b.L<4){b.L++;b.fl=1;up++;maxL=Math.max(maxL,b.L)}
- combo(p,500,'施工完成！',up?`${up} 層閃亮樓層升一級`:'','#ffe3a3');
- SFX.combo(5);buzz(30);
-}
+const mult=()=>megaT>0?3:1;
+const pwOn=k=>E.some(e=>e.pt>0&&e.pw===k);
+const asleep=e=>E.some(o=>o!==e&&o.pt>0&&o.pw==='stop');
 function fling(b,d){
  const i=blocks.indexOf(b);if(i<0)return;
  const above=blocks.length-1-i,p=toS(b.dx,-(b.y+b.h/2));
@@ -439,7 +459,8 @@ function swap(e){
  const used=E.map(x=>x.cos),opts=COS.filter(c=>!used.includes(c));let n=pick(opts);
  if(st==='tut'&&tutForce&&opts.includes(tutForce)){n=tutForce;tutForce=null}
  e.prev=e.cos;e.cos=n;e.want=COS.indexOf(n);e.sw=.5;
- const p=ePos(e);sparkle(p.x,p.y,'#fff',16);
+ const p=ePos(e);sparkle(p.x,p.y,'#fff',12);
+ for(let i=0;i<14;i++)parts.push({x:p.x+rnd(-45,45),y:p.y+rnd(-50,30),vx:rnd(-40,40),vy:rnd(-90,-30),r:rnd(10,22),c:'rgba(215,215,230,.8)',l:rnd(.5,.9),m:.9,g:-40});
  if(st==='play'){SFX.swap();toast(`合體換裝：${CN[n]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,n,2000)}else if(st==='tut')SFX.swap();
 }
 
@@ -462,7 +483,7 @@ function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/S
 function hit(p){
  const A=ang(),c=Math.cos(A),s=Math.sin(A),dx=p.x-LW/2,dy=p.y-GY,ly=-(-dx*s+dy*c);
  if(p.y<TOP-50)return null;
- for(const b of blocks)if(ly>=b.y-2&&ly<=b.y+b.h+2&&!b.held)return b;
+ for(const b of blocks)if(ly>=b.y-2&&ly<=b.y+b.h+2&&!b.held&&!b.cb)return b;
  return null;
 }
 cv.addEventListener('pointerdown',e=>{
@@ -500,7 +521,7 @@ function update(dt){
  elapsed+=dt;
  if(!pwOn('stop'))T-=dt;
  if(T<=0){T=0;finish('time');return}
- physics(dt);merges();
+ physics(dt);merges();updCombos(dt);
  if(blocks.length<5)spawnT=Math.min(spawnT,.4);
  spawnT-=dt;if(spawnT<=0){spawnT=1.05-.45*Math.min(1,elapsed/100);spawn()}
  const a=Math.abs(tilt),n=blocks.length;
@@ -518,7 +539,7 @@ function update(dt){
  if(Math.abs(tilt)>=1)collapse();
 }
 function updMenu(dt){
- tilt=0;physics(dt);merges();
+ tilt=0;physics(dt);merges();updCombos(dt);
  spawnT-=dt;
  if(spawnT<=0){
   spawnT=1.5;
@@ -531,7 +552,7 @@ function updMenu(dt){
 function collapse(){
  const d=Math.sign(tilt)||1,A=ang();
  for(const b of blocks){const p=toS(0,-(b.y+b.h/2));debris.push({b,x:p.x,y:p.y,vx:d*rnd(60,280)*(1+b.y/400),vy:rnd(-260,-40),a:A,va:d*rnd(1,3.5)})}
- blocks=[];drags.clear();tilt=0;wob=0;wobV=0;shake=1;for(const e of E)e.sh=1;
+ blocks=[];cbs=[];drags.clear();tilt=0;wob=0;wobV=0;shake=1;for(const e of E)e.sh=1;
  finish(time-lastAtk<3?'atk':'fall');SFX.crash();buzz([100,50,160]);
 }
 function finish(cause){endCause=cause;st='dying';dieT=cause==='time'?1.3:1.9;if(cause==='time')SFX.end();ui()}
@@ -607,6 +628,7 @@ function drawFloor(c,b,x,y,w,h){
   const ns=b.L+1;for(let i=0;i<ns;i++){const tw=.6+.4*Math.sin(time*5+i*2+b.seed),px=x+8+i*((w-16)/(ns-1));c.fillStyle='#fffbe0';star(c,px,y+4,(4+b.L)*tw,1.8*tw,4);c.fill()}
  }
  if(b.fl>0){rr(c,x,y,w,h,7);c.fillStyle=`rgba(255,255,255,${b.fl*.8})`;c.fill()}
+ if(b.cb){rr(c,x,y,w,h,7);c.fillStyle=`rgba(255,255,255,${.3+.45*(.5+.5*Math.sin(time*30))})`;c.fill()}
 }
 function miniFloor(c,x,y,w,h,ci){const C=COL[ci];rr(c,x,y,w,h,4);c.fillStyle=C.b;c.fill();c.lineWidth=2;c.strokeStyle=C.d;c.stroke();c.fillStyle=C.t;c.font=`${Math.round(h*.72)}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(C.n+'色',x+w/2,y+h/2+1)}
 function heart(c,x,y,r){c.beginPath();c.moveTo(x,y+r*.9);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);c.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r*.9);c.closePath()}
@@ -656,6 +678,22 @@ function drawTower(){
  if(top&&!top.held){const y=-(top.y+top.h);ctx.fillStyle='#7a5a3a';ctx.fillRect(top.dx-1.5,y-16,3,16);ctx.fillStyle='#ffd23f';star(ctx,top.dx,y-20,10,4.2);ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#c98a00';ctx.stroke()}
  ctx.restore();
 }
+function drawBanners(){
+ for(const cb of cbs){
+  const grp=blocks.filter(b=>b.cb===cb.id);if(!grp.length)continue;
+  const y0=grp[0].y,y1=grp[grp.length-1].y+grp[grp.length-1].h,a=Math.min(1,(cb.d-cb.t)*8)*Math.min(1,cb.t/.15);
+  const col=cb.type==='c'?COL[cb.v].b:cb.type==='u'?TIER[cb.v].b:'#8d929c',top=-y1-8,h=y1-y0+16;
+  ctx.save();ctx.translate(LW/2,GY);ctx.rotate(ang());
+  ctx.globalAlpha=.7*a;ctx.fillStyle=col;ctx.fillRect(-LW,top,LW*2,h);
+  ctx.globalAlpha=.32*a;ctx.fillStyle='#fff';ctx.fillRect(-LW,top,LW*2,3);ctx.fillRect(-LW,top+h-3,LW*2,3);
+  const off=(time*150)%56,cw=Math.min(26,h*.35);
+  for(const sd of[-1,1])for(let k=0;k<6;k++){
+   const x=sd*(LW*.75-k*56-off);if(Math.abs(x)<TW/2+14)continue;
+   const d=-sd;ctx.beginPath();ctx.moveTo(x-d*cw*.5,top+h*.15);ctx.lineTo(x+d*cw*.5,top+h/2);ctx.lineTo(x-d*cw*.5,top+h*.85);ctx.lineTo(x-d*cw*1.1,top+h*.85);ctx.lineTo(x-d*cw*.1,top+h/2);ctx.lineTo(x-d*cw*1.1,top+h*.15);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+ }
+}
 function drawHand(){
  if(st!=='tut'||tutPh!=='do'||!tutB||!blocks.includes(tutB)||tutB.held)return;
  const s=TUT[tutI],p=toS(0,-(tutB.y+tutB.h/2)),cyc=time/1.5,t=cyc%1,d=s.dir||(Math.floor(cyc)%2?1:-1);
@@ -678,8 +716,9 @@ function draw(){
  ctx.setTransform(DPR*S,0,0,DPR*S,0,0);
  ctx.save();if(shake>0)ctx.translate(rnd(-1,1)*12*shake,rnd(-1,1)*8*shake);
  if(st!=='menu')drawLevel();
- drawTower();
  for(const e of E)drawE(e);
+ drawBanners();
+ drawTower();
  for(const q of proj){
   const e=ePos(q.e),tx=e.x,ty=e.y+eH(q.e)*.2,t=q.t,k=t*t*(3-2*t),x=q.sx+(tx-q.sx)*k,y=q.sy+(ty-q.sy)*k-Math.sin(Math.PI*t)*40,s=1-.78*k;
   ctx.save();ctx.translate(x,y);ctx.rotate(q.a0*(1-t)+q.d*t*.9);ctx.scale(s,s);drawFloor(ctx,q.b,-TW/2,-q.b.h/2,TW,q.b.h);ctx.restore();
@@ -725,6 +764,7 @@ $('pz').onclick=pause;$('rs').onclick=()=>{if(st==='pause'){st=pFrom;ac();ui()}}
 $('phm').onclick=toMenu;$('ohm').onclick=toMenu;
 /* ---------- tutorial ---------- */
 function tSet(list){
+ cbs=[];
  for(const b of blocks){const p=toS(0,-(b.y+b.h/2));sparkle(p.x,p.y,'#fff',4)}
  blocks=[];let y=0;
  for(const it of list){const b=it==='g'?mk('g',0):typeof it==='object'?mk('m',-1,it.t):mk('n',it);b.y=y;b.landed=true;b.fl=.8;y+=b.h;blocks.push(b)}
@@ -734,11 +774,13 @@ const TUT=[
  {t:'餵 Hime 吃樓層',d:'按住發亮的紅色樓層往右滑，餵給想吃紅色的聖誕老人 Hime。',ok:'餵對顏色就能得分，連續餵對還有連吃加成。',dir:1,
   go(){tSet([3,1,0,3]);return blocks[2]},done:()=>tutAte},
  {t:'做出合體',d:'再把發亮的紅色樓層往右餵掉，上下的白色樓層就會連成 3 層。',ok:'合體了！同色 3 層變成銅色閃亮樓層，還能把歪掉的大樓扶正一點。',dir:1,
-  go(){tSet([1,3,0,3,3,1]);return blocks[2]},done:()=>tutAte&&blocks.some(b=>b.k==='m')},
+  go(){tSet([1,3,0,3,3,1]);return blocks[2]},done:()=>tutAte&&!cbs.length&&blocks.some(b=>b.k==='m')},
  {t:'同色合體會換裝',d:'把棕色樓層往左餵給麋鹿 Hime，3 層紅色就會合體。做出跟 Hime 衣服同色的合體，她就會換裝。',ok:'聖誕老人 Hime 換成雪人 Hime，右邊現在改吃白色了。',dir:-1,
-  go(){tutForce='snowman';tSet([{t:1},0,2,0,0]);return blocks[2]},done:()=>tutAte&&E[1].cos==='snowman'&&E[1].sw<=0&&!E[1].swapAt},
- {t:'閃亮樓層發動能力',d:'閃亮樓層餵給哪一隻 Hime 都可以：分數大爆發，還會發動她的特殊能力。往右餵給雪人 Hime 試試。',ok:'雪人 Hime 發動「什麼都吃」：5 秒內什麼顏色都吃、分數 ×2。3 個同等級的閃亮樓層還會升級：銅→銀→金→鑽石。',okT:4,dir:1,
-  go(){const r=E[1];if(r.cos!=='snowman'){r.prev=r.cos;r.cos='snowman';r.want=3}let b=blocks.find(x=>x.k==='m');if(!b){tSet([{t:1}]);b=blocks[0]}return b},done:()=>tutAte},
+  go(){tutForce='snowman';tSet([{t:1},0,2,0,0]);return blocks[2]},done:()=>tutAte&&!cbs.length&&E[1].cos==='snowman'&&E[1].sw<=0&&!E[1].swapAt},
+ {t:'隔著閃亮樓層連段',d:'閃亮樓層夾在中間，不會擋住同色合體！把棕色樓層往左餵給麋鹿 Hime，綠色就會隔著兩個銅連成 3 層。',ok:'合體多出的銅跟原本 2 個銅湊成 3 個，馬上升級成銀！這就是連段。',okT:3.4,dir:-1,
+  go(){tSet([0,1,{t:1},{t:1},1,2,1]);return blocks[5]},done:()=>tutAte&&!cbs.length&&blocks.some(b=>b.k==='m'&&b.L===2)},
+ {t:'閃亮樓層發動能力',d:'閃亮樓層餵給哪一隻 Hime 都可以：分數大爆發，還會發動她的特殊能力。把銀色樓層往右餵給雪人 Hime 試試。',ok:'雪人 Hime 發動「什麼都吃」：這段時間什麼顏色都吃、分數 ×2。閃亮樓層等級越高，能力持續越久。',okT:3.6,dir:1,
+  go(){const r=E[1];if(r.cos!=='snowman'){r.prev=r.cos;r.cos='snowman';r.want=3}let b=blocks.find(x=>x.k==='m'&&x.L===2)||blocks.find(x=>x.k==='m');if(!b){tSet([{t:2}]);b=blocks[0]}return b},done:()=>tutAte},
  {t:'禮物樓 +5 秒',d:'藍色禮物樓從天上掉下來了！往左或往右滑都可以，時間 +5 秒。',ok:'時間 +5 秒！遊戲中禮物樓會隨機出現。',dir:0,
   go(){return tAdd('g')},done:()=>tutAte},
  {t:'別讓 Hime 生氣',d:'餵錯顏色扣 3 秒、心情值下降，太久沒餵心情也會掉。心情歸零她會生氣去撞大樓！一直往同一邊滑大樓也會歪，歪太多整棟會倒。',info:true,btn:'開始吃！'}
@@ -753,7 +795,7 @@ function tutGo(i){
 function tutOk(){tutPh='ok';tutW=TUT[tutI].okT||2.4;$('tti').textContent='做得好！';$('ttx').textContent=TUT[tutI].ok}
 function tutEnd(){tutDone=true;store.set('tut',true);tutB=null;start()}
 function updTut(dt){
- tilt=0;physics(dt);merges();
+ tilt=0;physics(dt);merges();updCombos(dt);
  const s=TUT[tutI];
  if(tutPh==='do'&&s.done&&s.done())tutOk();
  else if(tutPh==='ok'){tutW-=dt;if(tutW<=0)tutGo(tutI+1)}
