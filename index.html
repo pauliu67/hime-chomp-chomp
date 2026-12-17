@@ -567,6 +567,8 @@ function reset(attract){
  let y=0;
  for(let i=0,n=attract?6:7;i<n;i++){let c;do{c=i<4?pick([E[0].want,E[1].want,Math.random()*4|0]):Math.random()*4|0}while(i>=2&&blocks[i-1].c===c&&blocks[i-2].c===c);const b=mk('n',c);b.y=y;b.landed=true;y+=b.h;blocks.push(b)}
 }
+// balance knobs: share of new snacks that a Hime wants, and whether a wrong snack is spat back onto the tower
+let WANTP=.55,SPIT=false;
 function spawn(){
  const H=stackH();
  if(H+FH>GY-TOP){
@@ -577,7 +579,7 @@ function spawn(){
  const giftOn=blocks.some(b=>b.k==='g')||proj.some(p=>p.b.k==='g');
  if(st==='play'&&!giftOn&&elapsed>8&&r<.035)k='g';
  else if(st==='play'&&elapsed>15&&blocks.filter(x=>x.k==='x').length<4&&r>.97-Math.min(.03,elapsed/3000))k='x';
- const c=Math.random()<.55?pick(E).want:Math.random()*4|0;
+ const c=Math.random()<WANTP?pick(E).want:Math.random()*4|0;
  const b=mk(k,c),top=blocks[blocks.length-1];
  b.y=Math.max(GY+24,top?top.y+top.h+8:0);b.vy=120;blocks.push(b);
 }
@@ -713,6 +715,7 @@ function eat(e,b){
   streak++;const sm=1+Math.min(streak,20)*.1,pts=Math.round(50*sm*k/10)*10;score+=pts;e.m+=.12;
   pop(mx,py,`+${pts}`,all?'#ffd23f':'#fff',22);SFX.chomp();SFX.good(streak);
  }else{
+  if(SPIT){eaten--;const top=blocks[blocks.length-1];b.held=false;b.landed=false;b.hang=0;b.dx=0;b.y=Math.max(GY+24,top?top.y+top.h+8:0);b.vy=300;blocks.push(b)}
   streak=0;e.sh=.9;e.mad=1.5;e.m-=.25;flashT=.16;shake=Math.max(shake,.4);
   if(!pwOn('solid')){tilt-=(b.tl||0)+d*.08;wobV-=d*3}
   pop(mx,py,t('pe'),'#ff6b6b',34);
