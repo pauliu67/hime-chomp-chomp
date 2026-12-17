@@ -354,7 +354,11 @@ function unlockEl(){if(!IOS||muted||document.hidden)return;try{if(!SIL){SIL=new 
 function ac(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
  unlockEl();if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();SG=AC.createGain();SG.gain.value=.9;SG.connect(AC.destination);MG=AC.createGain();MG.gain.value=.55;MG.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>ac(),{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SIL)SIL.pause()}else if(AC&&AC.state!=='running'&&!muted)AC.resume().catch(()=>{})});
+// leaving the page stops all sound at once (background tabs throttle timers, which made the music stutter); coming back resumes it
+function away(){if(SIL)SIL.pause();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(MUS.on){MUS.on=false;clearInterval(MUS.id)}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
+function back(){if(document.hidden)return;if(AC&&AC.state!=='running'&&!muted)AC.resume().then(()=>{try{ui()}catch(e){}}).catch(()=>{});try{ui()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{document.hidden?away():back()});
+addEventListener('pagehide',away);addEventListener('pageshow',back);
 let introOn=false;
 const quiet=()=>muted||(st==='menu'&&!introOn)||st==='pause';
 function nbuf(){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*1.5|0,AC.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}return NB}
@@ -403,8 +407,8 @@ function musStep(i,t){
  const a=(i>>6)&1?ARP[15-b]:ARP[b];
  if(a>=0){const f=mtof(a===3?ch[0]+24:ch[a]+12);vOsc(t,'sine',f,f,.22,.055,g);vOsc(t,'sine',f*2.76,f*2.76,.1,.012,g)}
 }
-function musTick(){if(!AC||!MUS.on)return;while(MUS.next<AC.currentTime+.15){if((MUS.step&3)===0)MUS.spb=60/BPM[st==='play'||st==='dying'?tension:0]/4;if(!muted)try{musStep(MUS.step,MUS.next)}catch(e){}MUS.step++;MUS.next+=MUS.spb}}
-function musicSet(on){on=on&&!muted&&!!AC;if(on===MUS.on)return;MUS.on=on;clearInterval(MUS.id);if(on){MUS.next=AC.currentTime+.08;MUS.id=setInterval(musTick,30)}}
+function musTick(){if(!AC||!MUS.on)return;if(document.hidden){musicSet(false);return}if(MUS.next<AC.currentTime-.05)MUS.next=AC.currentTime+.05;while(MUS.next<AC.currentTime+.15){if((MUS.step&3)===0)MUS.spb=60/BPM[st==='play'||st==='dying'?tension:0]/4;if(!muted)try{musStep(MUS.step,MUS.next)}catch(e){}MUS.step++;MUS.next+=MUS.spb}}
+function musicSet(on){on=on&&!muted&&!!AC&&!document.hidden;if(on===MUS.on)return;MUS.on=on;clearInterval(MUS.id);if(on){MUS.next=AC.currentTime+.08;MUS.id=setInterval(musTick,30)}}
 const buzz=p=>{try{if(muted||!navigator.vibrate||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;navigator.vibrate(p)}catch(e){}};
 
 /* ---------- layout ---------- */
