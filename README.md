@@ -1,3 +1,15 @@
+# 貪吃公主 Hime（Hime the Hungry Princess）
+
+手機網頁小遊戲：把掉下來的狗狗零食左右滑，餵給想吃的 Hime。
+
+- 四種零食各自越合越大：小 → 中 → 大 → 超大 → 巨無霸（蘋果、肉泥、肉條、罐頭）
+- 白色「藥藥」Hime 不肯吃，要靠旁邊的合體清掉
+- 3 秒開場動畫、GAME OVER 與每局一次接關
+- 介面四種語言：繁體中文、English、日本語、한국어
+- 線上排行榜（暱稱＋國旗），後端在 `server/`，部署設定在 `render.yaml`
+
+---
+
 # Hime Chomp Chomp
 
 線上玩：https://hime-chomp-chomp.onrender.com

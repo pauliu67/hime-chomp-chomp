@@ -47,6 +47,11 @@ async function remove(id){if(!db){const i=mem.findIndex(r=>r.id===id);if(i>=0)me
 
 // simple per-IP rate limit: one score every 10 s, at most 40 an hour
 const hits=new Map();
+async function rankOf(mode,sc){
+  if(!db){const r=mem.filter(x=>x.mode===mode);return{rank:r.filter(x=>x.score>sc).length+1,total:r.length}}
+  const c=await db.query('select count(*) filter (where score>$2)::int as above, count(*)::int as total from scores where mode=$1',[mode,sc]);
+  return{rank:c.rows[0].above+1,total:c.rows[0].total};
+}
 function limited(ip){const now=Date.now(),h=(hits.get(ip)||[]).filter(t=>now-t<3600000);if(h.length&&now-h[h.length-1]<10000||h.length>=40)return true;h.push(now);hits.set(ip,h);if(hits.size>5000)hits.clear();return false}
 
 function cleanName(s){
@@ -73,6 +78,11 @@ const server=http.createServer(async(req,res)=>{
       const mode=u.searchParams.get('mode');if(!MODES.has(mode))return send(res,400,{error:'mode'},origin);
       return send(res,200,{rows:await top(mode,100)},origin);
     }
+    if(u.pathname==='/api/rank'&&req.method==='GET'){
+      const mode=u.searchParams.get('mode'),sc=Number(u.searchParams.get('score'));
+      if(!MODES.has(mode)||!Number.isInteger(sc)||sc<0||sc>MAXS[mode])return send(res,400,{error:'values'},origin);
+      return send(res,200,await rankOf(mode,sc),origin);
+    }
     if(u.pathname==='/api/score'&&req.method==='POST'){
       let body='';for await(const ch of req){body+=ch;if(body.length>2000)return send(res,413,{error:'size'},origin)}
       let b;try{b=JSON.parse(body)}catch{return send(res,400,{error:'json'},origin)}
@@ -81,7 +91,7 @@ const server=http.createServer(async(req,res)=>{
       if(!name)return send(res,400,{error:'name'},origin);
       if(!CC.has(country))return send(res,400,{error:'country'},origin);
       if(!int(b.score,1,MAXS[b.mode])||!int(b.secs,1,86400)||!int(b.eaten,0,100000)||!int(b.tier,0,4))return send(res,400,{error:'values'},origin);
-      if(b.mode==='timed'&&b.secs>200)return send(res,400,{error:'values'},origin);
+      if(b.mode==='timed'&&b.secs>600)return send(res,400,{error:'values'},origin);
       if(b.score>60000+b.secs*4000)return send(res,400,{error:'values'},origin);
       const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();
       if(limited(ip))return send(res,429,{error:'slow'},origin);
