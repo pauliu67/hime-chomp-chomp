@@ -1,0 +1,8 @@
+{
+  "name": "hime-leaderboard",
+  "private": true,
+  "description": "Leaderboard API for 貪吃公主 Hime (Hime the Hungry Princess)",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.13.1" }
+}
