@@ -379,7 +379,8 @@ function ac(){try{if(navigator.audioSession&&navigator.audioSession.type!=='play
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>ac(),{capture:true,passive:true}));
 // leaving the page stops all sound at once (background tabs throttle timers, which made the music stutter); coming back resumes it
 function away(){wasAway=true;awayAt=Date.now();if(SIL)SIL.pause();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(MUS.on){MUS.on=false;clearInterval(MUS.id)}if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
-function back(){if(document.hidden)return;if(AC&&AC.state!=='running'&&!muted&&Date.now()-awayAt<=20000)AC.resume().then(()=>{if(AC&&AC.state==='running')wasAway=false;try{ui()}catch(e){}}).catch(()=>{});try{ui()}catch(e){}}
+let onBack=null;
+function back(){if(document.hidden)return;try{onBack&&onBack()}catch(e){}if(AC&&AC.state!=='running'&&!muted&&Date.now()-awayAt<=20000)AC.resume().then(()=>{if(AC&&AC.state==='running')wasAway=false;try{ui()}catch(e){}}).catch(()=>{});try{ui()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{document.hidden?away():back()});
 addEventListener('pagehide',away);addEventListener('pageshow',back);
 let introOn=false;
@@ -1280,27 +1281,37 @@ function boot(d){
  applyLang(LANGS[LI]);setMode(mode==='timed'?'timed':'endless');sndUI();lbWake();
  document.querySelectorAll('#intro img[data-sp]').forEach(el=>{el.src=SP[el.dataset.sp].d});document.querySelectorAll('#intro img[data-food]').forEach(el=>{el.src=drawIcon(el.dataset.food,128).toDataURL()});
  const ie=$('intro');
- let shouted=false;const sfxNow=f=>{introOn=true;try{f()}catch(e){}introOn=false};
- const hello=bounce=>{if(shouted)return;shouted=true;const tt=$('ttl');if(bounce&&tt){tt.classList.remove('boing');void tt.offsetWidth;tt.classList.add('boing')}
-  sfxNow(()=>SFX.combo(2));shout(()=>{menuBgm=true;ui()})};
+ let shouted=false,busy=false;const sfxNow=f=>{introOn=true;try{f()}catch(e){}introOn=false};
  const live=()=>AC&&AC.state==='running'&&!muted;
- // the first touch anywhere unlocks sound: if it lands on the main screen, Hime shouts her name there
- document.addEventListener('pointerup',()=>{if(shouted||document.body.classList.contains('intro'))return;speechUnlock();setTimeout(()=>{if(shouted)return;if(st==='menu')hello(true);else shouted=true},60)},{capture:true});
+ // wait (briefly) until sound is really on; never queue the shout on a sleeping audio engine (it would burst out later at a random moment)
+ const whenLive=(cb,ms=700)=>{if(live())return cb(true);const ctx=AC;if(!ctx||muted)return cb(false);let done=false;
+  const fin=ok=>{if(done)return;done=true;try{ctx.removeEventListener('statechange',on)}catch(e){}cb(ok&&ctx===AC&&!muted)};
+  const on=()=>{if(ctx.state==='running')fin(true)};
+  try{ctx.addEventListener('statechange',on);ctx.resume().then(on).catch(()=>{})}catch(e){}setTimeout(()=>fin(ctx.state==='running'),ms)};
+ // Hime shouts her name together with the logo. pop: 'menu' = title drops in, 'repop' = opening logo pops again, 'logo' = with the opening logo, '' = no animation
+ const hello=pop=>{if(shouted||busy)return;if(muted){menuBgm=true;try{ui()}catch(e){}return}busy=true;const t=performance.now();
+  whenLive(ok=>{busy=false;if(!ok||shouted)return;shouted=true;
+   if(pop==='menu'){const tt=$('ttl');if(tt){tt.classList.remove('boing');void tt.offsetWidth;tt.classList.add('boing')}}
+   else if(pop==='repop'||(pop==='logo'&&performance.now()-t>150)){const tl=ie.isConnected&&ie.querySelector('.itl');if(tl){tl.classList.remove('again');void tl.offsetWidth;tl.classList.add('again')}}
+   sfxNow(()=>SFX.combo(2));shout(()=>{menuBgm=true;ui()})})};
+ // the first touch anywhere turns sound on: on the main screen the title drops in with the shout; if that touch already started a game, she shouts as it begins
+ document.addEventListener('pointerup',()=>{if(shouted||document.body.classList.contains('intro'))return;speechUnlock();setTimeout(()=>{if(shouted)return;if(st==='menu')hello('menu');else if(st==='cd'||st==='tut'||st==='play')hello('')},60)},{capture:true});
+ // coming back to the main screen (other app / other tab / back button): the title drops in and she shouts again
+ onBack=()=>{if(!awayAt||st!=='menu'||document.body.classList.contains('intro'))return;shouted=false;busy=false;menuBgm=false;setTimeout(()=>{if(!document.hidden&&st==='menu')hello('menu')},250)};
  if(new URLSearchParams(location.search).has('nointro')){ie.remove()}else{document.body.classList.add('intro');
   const endI=()=>{if(!ie.isConnected||ie.classList.contains('done'))return;ie.classList.add('done');document.body.classList.remove('intro');setTimeout(()=>ie.remove(),420)};
   let tapped=false,t0=performance.now(),endT=0;
   // a touch before the logo pops: she shouts right as it pops; after it popped: the logo pops again with the shout
   ie.addEventListener('pointerup',()=>{tapped=true;speechUnlock();
    if(shouted){endI();return}
-   if(performance.now()-t0>=1050){const tl=ie.querySelector('.itl');tl.classList.remove('again');void tl.offsetWidth;tl.classList.add('again');
-    setTimeout(()=>hello(false),200);clearTimeout(endT);endT=setTimeout(endI,2200)}});
+   if(performance.now()-t0>=1050){clearTimeout(endT);endT=setTimeout(endI,2300);hello('repop')}});
   // the shout starts on the very frame the logo starts popping
-  ie.querySelector('.itl').addEventListener('animationstart',e=>{if(shouted)return;if(e.animationName==='ittl2'||(e.animationName==='ittl'&&(live()||tapped)))hello(false)});
+  ie.querySelector('.itl').addEventListener('animationstart',e=>{if(e.animationName==='ittl'&&(live()||tapped))hello('logo')});
   try{ac()}catch(e){}
   requestAnimationFrame(()=>{t0=performance.now();ie.classList.add('go')});
   // browsers that already allow sound (no touch needed) get the full show in sync with the logo
   [0,1,2,3].forEach(k=>setTimeout(()=>{if(live()&&ie.isConnected)sfxNow(()=>SFX.chomp())},500+k*120));
-  setTimeout(()=>{if(ie.isConnected&&!shouted&&(live()||tapped))hello(false)},1300);
+  setTimeout(()=>{if(ie.isConnected&&!shouted&&(live()||tapped))hello('logo')},1300);
   endT=setTimeout(endI,2900);
  }
  resize();reset(true);ui();requestAnimationFrame(frame);
