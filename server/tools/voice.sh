@@ -9,7 +9,7 @@ log(){ echo "VVX: $*"; }
 export PIP_BREAK_SYSTEM_PACKAGES=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PATH="$HOME/.local/bin:$PATH"
 V=0.17.0; MV=0.17.1
 WHL="https://github.com/VOICEVOX/voicevox_core/releases/download/$V/voicevox_core-$V-cp310-abi3-manylinux_2_34_x86_64.whl"
-{ python3 -m pip install -q "$WHL" lameenc "onnxruntime>=1.17.3,<1.24" || python3 -m pip install --user -q "$WHL" lameenc "onnxruntime>=1.17.3,<1.24"; } 2>&1 | tail -2 | sed 's/^/VVX-PIP: /'
+{ python3 -m pip install -q "$WHL" lameenc || python3 -m pip install --user -q "$WHL" lameenc; } 2>&1 | tail -2 | sed 's/^/VVX-PIP: /'
 G=https://github.com
 mkdir -p vc/models/vvms vc/dict vc/onnxruntime
 # direct release downloads (no GitHub API, so no rate limit)
