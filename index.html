@@ -173,8 +173,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #intro{position:absolute;inset:0;z-index:20;overflow:hidden;cursor:pointer;background:radial-gradient(120% 70% at 50% 38%,#3a5bb8 0%,#1b2d6e 45%,#0a1533 80%)}
 #intro.done{animation:iout .4s forwards}
 #hpb .vcred{margin:16px 0 0;text-align:center;font-size:11px;opacity:.55}
-#ttl.boing{animation:boing .65s cubic-bezier(.2,1.6,.4,1)}
-@keyframes boing{0%{transform:scale(.72)}55%{transform:scale(1.1)}100%{transform:none}}
+#ttl.boing{animation:boing .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes boing{0%{opacity:.2;transform:translateY(-70px) scale(.55)}60%{opacity:1;transform:translateY(4px) scale(1.08)}100%{transform:none}}
+#intro.go .itl.again{opacity:1;animation:ittl2 .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes ittl2{from{opacity:0;transform:translateY(-60px) scale(.6)}to{opacity:1;transform:none}}
 @keyframes iout{to{opacity:0;visibility:hidden}}
 .isp{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.7);opacity:0;animation:itw 1.4s var(--d) ease-in-out infinite}
 @keyframes itw{50%{opacity:1;transform:scale(1.4)}}
@@ -1283,16 +1285,23 @@ function boot(d){
   sfxNow(()=>SFX.combo(2));shout(()=>{menuBgm=true;ui()})};
  const live=()=>AC&&AC.state==='running'&&!muted;
  // the first touch anywhere unlocks sound: if it lands on the main screen, Hime shouts her name there
- document.addEventListener('pointerup',()=>{if(shouted)return;speechUnlock();setTimeout(()=>{if(shouted)return;if(st==='menu')hello(true);else shouted=true},60)},{capture:true});
+ document.addEventListener('pointerup',()=>{if(shouted||document.body.classList.contains('intro'))return;speechUnlock();setTimeout(()=>{if(shouted)return;if(st==='menu')hello(true);else shouted=true},60)},{capture:true});
  if(new URLSearchParams(location.search).has('nointro')){ie.remove()}else{document.body.classList.add('intro');
   const endI=()=>{if(!ie.isConnected||ie.classList.contains('done'))return;ie.classList.add('done');document.body.classList.remove('intro');setTimeout(()=>ie.remove(),420)};
-  ie.addEventListener('pointerdown',endI);
+  let tapped=false,t0=performance.now(),endT=0;
+  // a touch before the logo pops: she shouts right as it pops; after it popped: the logo pops again with the shout
+  ie.addEventListener('pointerup',()=>{tapped=true;speechUnlock();
+   if(shouted){endI();return}
+   if(performance.now()-t0>=1050){const tl=ie.querySelector('.itl');tl.classList.remove('again');void tl.offsetWidth;tl.classList.add('again');
+    setTimeout(()=>hello(false),200);clearTimeout(endT);endT=setTimeout(endI,2200)}});
+  // the shout starts on the very frame the logo starts popping
+  ie.querySelector('.itl').addEventListener('animationstart',e=>{if(shouted)return;if(e.animationName==='ittl2'||(e.animationName==='ittl'&&(live()||tapped)))hello(false)});
   try{ac()}catch(e){}
-  requestAnimationFrame(()=>ie.classList.add('go'));
+  requestAnimationFrame(()=>{t0=performance.now();ie.classList.add('go')});
   // browsers that already allow sound (no touch needed) get the full show in sync with the logo
   [0,1,2,3].forEach(k=>setTimeout(()=>{if(live()&&ie.isConnected)sfxNow(()=>SFX.chomp())},500+k*120));
-  setTimeout(()=>{if(live()&&ie.isConnected)hello(false)},1050);
-  setTimeout(endI,2900);
+  setTimeout(()=>{if(ie.isConnected&&!shouted&&(live()||tapped))hello(false)},1300);
+  endT=setTimeout(endI,2900);
  }
  resize();reset(true);ui();requestAnimationFrame(frame);
 }
