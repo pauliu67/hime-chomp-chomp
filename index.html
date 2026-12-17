@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#9e1426">
 <title>Hime Chomp Chomp</title>
-<meta name="claude:search" content="Hime Chomp Chomp（阿妹吃大樓）是一款直式手機網頁小遊戲：畫面中間有一棟樓層不斷從天上掉下來的彩色大樓，左右兩邊是穿聖誕造型的約克夏小狗 Hime。把樓層往左或往右滑，餵給想吃同色樓層的 Hime；同色三層會合體成超級樓層，大樓歪太多會倒。玩法類似 Monsters Ate My Condo 的配對餵食益智遊戲，聖誕雪夜風格，限時兩分鐘拚高分。">
+<meta name="claude:search" content="Hime Chomp Chomp（阿妹吃大樓）是一款直式手機網頁小遊戲：畫面中間是一棟由零食層疊成的大樓，有蘋果、潔牙骨、牛肉乾、罐頭四種，左右兩邊是穿聖誕造型的約克夏小狗 Hime。把樓層往左或往右滑，餵給想吃那種零食的 Hime；同種零食三層會合體成閃亮的大份零食，再升級成大禮包、零食桶、夢幻大餐，大樓歪太多會倒。玩法類似 Monsters Ate My Condo 的配對餵食益智遊戲，有無盡與限時兩種模式。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Huninn&family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
 <style>
@@ -113,6 +113,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cos li{display:flex;gap:8px;align-items:center;background:#f3e6d6;border-radius:14px;padding:6px 8px}
 .cos img{width:44px;height:50px;object-fit:contain;flex:none}
+.cos img.fd{width:22px;height:22px;vertical-align:-5px;margin-top:2px}
 .cos b{display:block;font-size:14px;line-height:1.3;color:var(--ink)}
 .fl{display:inline-block;width:38px;height:14px;border-radius:4px;border:2px solid rgba(0,0,0,.35);vertical-align:-2px;margin-top:3px}
 .sh .big{margin-top:18px}
@@ -121,27 +122,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <div class="sh" role="dialog" aria-labelledby="hph">
   <div class="shh"><h2 id="hph">怎麼玩</h2><button class="ib" id="hpx" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p>大樓會一直從天上掉下新樓層。按住任何一層往左或往右滑，就會把它餵給那一邊的 Hime。無盡模式撐到大樓倒掉為止，限時模式 2 分鐘拚最高分。</p>
-  <h3>每隻 Hime 只吃自己衣服的顏色</h3>
+  <h3>每隻 Hime 只吃一種零食</h3>
   <ul class="cos">
-   <li><img data-sp="santa" alt="聖誕老人 Hime"><div><b>聖誕老人</b><span class="fl" style="background:#e23a45"></span> 紅</div></li>
-   <li><img data-sp="tree" alt="聖誕樹 Hime"><div><b>聖誕樹</b><span class="fl" style="background:#2f9e57"></span> 綠</div></li>
-   <li><img data-sp="reindeer" alt="麋鹿 Hime"><div><b>麋鹿</b><span class="fl" style="background:#b5743f"></span> 棕</div></li>
-   <li><img data-sp="snowman" alt="雪人 Hime"><div><b>雪人</b><span class="fl" style="background:#f3f0e8"></span> 白</div></li>
+   <li><img data-sp="santa" alt="聖誕老人 Hime"><div><b>聖誕老人</b><img class="fd" data-food="f0" alt=""> 蘋果</div></li>
+   <li><img data-sp="tree" alt="聖誕樹 Hime"><div><b>聖誕樹</b><img class="fd" data-food="f1" alt=""> 潔牙骨</div></li>
+   <li><img data-sp="reindeer" alt="麋鹿 Hime"><div><b>麋鹿</b><img class="fd" data-food="f2" alt=""> 牛肉乾</div></li>
+   <li><img data-sp="snowman" alt="雪人 Hime"><div><b>雪人</b><img class="fd" data-food="f3" alt=""> 罐頭</div></li>
   </ul>
-  <p style="margin-top:8px">頭上的對話框會提醒她想吃什麼。做出跟某隻 Hime 衣服同色的合體，她就會冒煙離場，換一套衣服再回來、改吃別的顏色；她不在的那一下，往那邊滑的樓層會直接被丟掉。</p>
+  <p style="margin-top:8px">頭上的對話框會提醒她想吃什麼。合體的剛好是某隻 Hime 想吃的零食，她就會冒煙離場，換一套衣服再回來、改吃別的；她不在的那一下，往那邊滑的樓層會直接被丟掉。</p>
   <h3>心情值：別讓 Hime 生氣</h3>
-  <p>畫面兩側的直管是兩隻 Hime 的心情值。餵對顏色會上升；餵錯會被「呸」出來、扣 3 秒、心情下降；太久沒餵也會慢慢掉。心情歸零她會生氣，這時快餵她想吃的顏色就能消氣，不然過一下她就會去撞大樓，大樓可能整棟倒掉。</p>
-  <h3>合體與閃亮樓層</h3>
-  <p>同色 3 層以上連在一起會合體，變成一層銅色閃亮樓層，還會把大樓扶正一點。<b>閃亮樓層夾在中間不會擋住同色合體</b>：同色樓層隔著閃亮樓層也算連在一起，合體多出的銅會跟原本的閃亮樓層排在一起，湊滿 3 個同等級就馬上升級，形成連段，連段越多分數倍率越高。3 個同等級的閃亮樓層連在一起會升級：銅 → 銀 → 金 → 鑽石；3 個鑽石連在一起會進入 10 秒超級時間，所有分數 ×3。</p>
-  <p style="margin-top:6px">閃亮樓層餵給哪一隻 Hime 都可以：拿大量分數，還會發動她的特殊能力。等級越高持續越久：銅 5 秒、銀 8 秒、金 12 秒、鑽石 16 秒。</p>
+  <p>畫面兩側的直管是兩隻 Hime 的心情值。餵對零食會上升；餵錯她會大發脾氣（頭上打雷、臉氣到發紅），心情下降，限時模式還扣 3 秒；太久沒餵也會慢慢掉。心情歸零她會生氣，這時快餵她想吃的就能消氣，不然過一下她就會去撞大樓，大樓可能整棟倒掉。</p>
+  <h3>合體：零食越變越大份</h3>
+  <p>同一種零食 3 層以上連在一起會合體，變成一份閃亮的大份零食（3 層蘋果合成大蘋果、3 層牛肉乾合成大牛肉乾），還會把大樓扶正一點。<b>閃亮零食夾在中間不會擋住合體</b>：同一種零食隔著閃亮零食也算連在一起，合體多出的那份會跟原本的閃亮零食排在一起，湊滿 3 份同等級就馬上升級，形成連段，連段越多分數倍率越高。</p>
+  <p style="margin-top:6px">升級順序：大份零食（銅框）→ 零食大禮包（銀框）→ 豪華零食桶（金框）→ 夢幻大餐（鑽石框）；3 份夢幻大餐連在一起會進入 10 秒超級時間，所有分數 ×3。</p>
+  <p style="margin-top:6px">閃亮零食餵給哪一隻 Hime 都可以：拿大量分數，還會發動她的特殊能力。越大份持續越久：大份零食 5 秒、大禮包 8 秒、零食桶 12 秒、夢幻大餐 16 秒。</p>
   <h3>四種特殊能力</h3>
-  <ul class="pl"><li><b>聖誕老人・時間暫停</b>：計時停止、樓層暫停掉落，另一隻 Hime 睡著，餵她什麼都不會生氣。</li><li><b>聖誕樹・彩燈升級</b>：這段時間做出的合體直接變成銀。</li><li><b>麋鹿・穩如泰山</b>：大樓馬上扶正，而且不會歪。</li><li><b>雪人・什麼都吃</b>：她什麼顏色都吃，分數 ×2。</li></ul>
+  <ul class="pl"><li><b>聖誕老人・時間暫停</b>：計時停止、樓層暫停掉落，另一隻 Hime 睡著，餵她什麼都不會生氣。</li><li><b>聖誕樹・彩燈升級</b>：這段時間做出的合體直接變成零食大禮包。</li><li><b>麋鹿・穩如泰山</b>：大樓馬上扶正，而且不會歪。</li><li><b>雪人・什麼都吃</b>：她什麼零食都吃，分數 ×2。</li></ul>
   <h3>兩種模式</h3>
-  <ul class="pl"><li><b>無盡模式</b>：沒有時間限制，越後面樓層掉得越快，撐到大樓倒掉為止。藍色禮物樓 +500 分。</li><li><b>限時 2 分鐘</b>：藍色禮物樓 +5 秒，餵錯顏色 −3 秒。</li><li>兩個模式的最高分分開記。</li></ul>
+  <ul class="pl"><li><b>無盡模式</b>：沒有時間限制，越後面樓層掉得越快，撐到大樓倒掉為止。藍色禮物樓 +500 分。</li><li><b>限時 2 分鐘</b>：藍色禮物樓 +5 秒，餵錯零食 −3 秒。</li><li>兩個模式的最高分分開記。</li></ul>
+  <h3>背景音樂</h3>
+  <p>大樓疊到三分之一高，音樂會加快；疊到三分之二，音樂再加快、變緊張，提醒你快點吃掉。</p>
   <h3>小心大樓會歪</h3>
   <p>一直往同一邊滑，大樓就會往那邊歪，歪過頭會越來越斜，最後整棟倒掉。左右交替著餵、或做出合體，就能把它扶正。底下的水平儀會顯示歪了多少。樓疊太高也會晃。</p>
   <h3>施工樓</h3>
-  <p>灰色施工樓推不動，要在它正上方或正下方做出合體才會被清掉。3 層施工樓疊在一起會「施工完成」：塔上所有閃亮樓層都升一級。</p>
+  <p>灰色施工樓推不動，要在它正上方或正下方做出合體才會被清掉。3 層施工樓疊在一起會「施工完成」：塔上所有閃亮零食都升一級。</p>
   <button class="big" id="hpgo">開始吃！</button>
  </div>
 </section>
@@ -157,7 +161,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card .big{margin-top:16px}
 #ps{justify-content:center;background:rgba(6,10,24,.6)}
 </style>
-<section class="ov" id="cd" hidden><div class="cdb"><b id="cdn">3</b><p id="cdt">往左右滑樓層，餵給同色的 Hime</p></div></section>
+<section class="ov" id="cd" hidden><div class="cdb"><b id="cdn">3</b><p id="cdt">往左右滑樓層，餵給想吃那種零食的 Hime</p></div></section>
 <section class="ov" id="ps" hidden><div class="sh card"><h2>暫停中</h2><p style="margin-top:6px">Hime 在等你回來吃大樓。</p><button class="big" id="rs">繼續</button><button class="alt" id="rst">重新開始</button><button class="alt" id="phm">回主畫面</button></div></section>
 
 <style>
@@ -180,7 +184,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <b id="os">0</b>
   <p id="onb" hidden>新紀錄！</p>
   <p class="obest">最高分 <b id="ob">0</b></p>
-  <ul class="stats"><li><b id="o1">0</b><span>吃掉樓層</span></li><li><b id="o2">—</b><span>最高閃亮</span></li><li><b id="o3">0</b><span>最長連吃</span></li></ul>
+  <ul class="stats"><li><b id="o1">0</b><span>吃掉樓層</span></li><li><b id="o2">—</b><span>最大一份</span></li><li><b id="o3">0</b><span>最長連吃</span></li></ul>
   <button class="big" id="again">再吃一次</button>
   <button class="alt" id="ohm">回主畫面</button>
  </div>
@@ -199,13 +203,15 @@ document.querySelectorAll('#ttl .w').forEach((w,wi)=>{w.innerHTML=[...w.textCont
 const COS=['santa','tree','reindeer','snowman'];
 const CN={santa:'聖誕老人 Hime',tree:'聖誕樹 Hime',reindeer:'麋鹿 Hime',snowman:'雪人 Hime'};
 const COL=[
- {n:'紅',b:'#e23a45',d:'#8e1220',l:'#ff9aa0',t:'#fff'},
- {n:'綠',b:'#2f9e57',d:'#11532c',l:'#8fe3ad',t:'#fff'},
- {n:'棕',b:'#b5743f',d:'#5e3518',l:'#e8b383',t:'#fff'},
- {n:'白',b:'#f3f0e8',d:'#7d8da3',l:'#ffffff',t:'#3a4658'}];
+ {n:'紅',f:'蘋果',b:'#e23a45',d:'#8e1220',l:'#ff9aa0',t:'#fff',pn:'#ffe3e3'},
+ {n:'綠',f:'潔牙骨',b:'#2f9e57',d:'#11532c',l:'#8fe3ad',t:'#fff',pn:'#dcf5e2'},
+ {n:'棕',f:'牛肉乾',b:'#b5743f',d:'#5e3518',l:'#e8b383',t:'#fff',pn:'#f7e6d4'},
+ {n:'白',f:'罐頭',b:'#f3f0e8',d:'#7d8da3',l:'#ffffff',t:'#3a4658',pn:'#e2ecf8'}];
+const TN=[null,'大份零食','零食大禮包','豪華零食桶','夢幻大餐'];
+const NOPE={santa:'我要蘋果啦！',tree:'潔牙骨呢？！',reindeer:'我只吃牛肉乾！',snowman:'罐頭！給我罐頭！'};
 const LW=400,G=4200,TIME=120;
 const TIER=[null,{n:'銅',a:'#ffcf9e',b:'#e0782a',d:'#7a3408',pts:300,dur:5},{n:'銀',a:'#f4f7fb',b:'#aab6c4',d:'#4f5c6c',pts:1000,dur:8},{n:'金',a:'#fff0a0',b:'#e2aa2c',d:'#7a4f00',pts:3000,dur:12},{n:'鑽石',a:'#e2fbff',b:'#79d4f0',d:'#1d6a88',pts:10000,dur:16}];
-const PW={santa:{k:'stop',n:'時間暫停',s:'計時停止、樓層暫停掉落，另一隻 Hime 睡著（餵錯也不會生氣）'},tree:{k:'up',n:'彩燈升級',s:'這段時間做出的合體直接變成銀'},reindeer:{k:'solid',n:'穩如泰山',s:'大樓扶正而且不會歪'},snowman:{k:'all',n:'什麼都吃',s:'她什麼顏色都吃、分數 ×2'}};
+const PW={santa:{k:'stop',n:'時間暫停',s:'計時停止、樓層暫停掉落，另一隻 Hime 睡著（餵錯也不會生氣）'},tree:{k:'up',n:'彩燈升級',s:'這段時間做出的合體直接變成零食大禮包'},reindeer:{k:'solid',n:'穩如泰山',s:'大樓扶正而且不會歪'},snowman:{k:'all',n:'什麼都吃',s:'她什麼零食都吃、分數 ×2'}};
 const FONT='"Huninn","Noto Sans TC","PingFang TC",sans-serif',FNUM='"Fredoka","Huninn",sans-serif';
 let LH=700,S=1,DPR=1,GY=600,FH=44,TW=146,TOP=150,EY=400,EW=128;
 const cv=$('cv'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d');
@@ -215,7 +221,7 @@ let blocks=[],proj=[],parts=[],pops=[],debris=[],flakes=[],E=[];
 let tilt=0,wob=0,wobV=0,shake=0,time=0,T=TIME,elapsed=0,spawnT=0,score=0,streak=0,bestStreak=0,maxL=0,eaten=0,chain=0,lastMerge=-9,nid=1,cdT=0,dieT=0,dang=false,demoN=0,landSnd=0;
 let best=store.get('best',0),bestE=store.get('bestE',0),mode=store.get('mode','endless'),muted=store.get('mute',false);
 const curBest=()=>mode==='timed'?best:bestE,fmt=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
-let megaT=0,lastAtk=-9,cbs=[],cbN=0;
+let megaT=0,lastAtk=-9,cbs=[],cbN=0,tension=0,flashT=0;
 let tutI=0,tutB=null,tutPh='',tutW=0,tutAte=false,tutForce=null,tutDone=store.get('tut',false);
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.random()*a.length|0];
 
@@ -231,7 +237,9 @@ function noise(d,v,fq,t0=0,q=1,type='lowpass',f2){if(!AC||quiet())return;try{vNo
 const SFX={
  chomp(){noise(.05,.42,2300,0,1.3,'bandpass');noise(.05,.36,1700,.06,1.3,'bandpass');noise(.06,.3,1250,.12,1.3,'bandpass');tone(170,.17,'sine',.3,0,60)},
  good(n){const f=520*Math.pow(1.059,Math.min(n,16));tone(f,.09,'square',.045,.02);tone(f*1.5,.12,'triangle',.08,.07)},
- bad(){tone(210,.35,'sawtooth',.08,0,95,[18,25]);noise(.18,.2,2600,0,.7,'bandpass')},
+ bad(){tone(150,.55,'sawtooth',.09,0,85,[24,35]);noise(.18,.2,2600,0,.7,'bandpass')},
+ thunder(){noise(.12,.55,2500,0,.7,'highpass');noise(1.5,.5,260,.05,1,'lowpass',55);tone(52,1.3,'sine',.22,.05,32);noise(.1,.3,1800,.62,.7,'highpass');noise(.9,.3,200,.64,1,'lowpass',50)},
+ tense(l){for(const r of[1,1.5,2])tone(220*r*l,.55,'sawtooth',.03,0,880*r*l,[8,10]);noise(.55,.12,400,0,.8,'bandpass',3500)},
  whoosh(){noise(.09,.18,3200,0,.9,'bandpass',900)},
  land(){tone(125,.09,'sine',.14,0,55);noise(.04,.08,700)},
  banner(up){for(const r of[1,1.5,2.01])tone(330*r,.38,'sawtooth',.028,0,1700*r,[11,14]);noise(.38,.1,500,0,.8,'bandpass',4200);if(up)for(let i=0;i<10;i++)tone(rnd(3200,6800),.12,'sine',.045,.18+i*.035)},
@@ -250,10 +258,12 @@ const SFX={
  hit(){noise(.5,.45,500,0,1,'lowpass',120);tone(70,.5,'sawtooth',.15,0,35)}
 };
 /* background music: an original bouncy loop (4 bars, 132 BPM) */
-const MUS={on:false,next:0,step:0,id:0},SPB=60/132/4,CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],ARP=[0,-1,1,-1,2,-1,1,-1,2,-1,3,-1,2,-1,1,-1];
+const MUS={on:false,next:0,step:0,id:0,spb:60/132/4},BPM=[132,152,174],CH=[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],CHM=[[57,60,64],[53,57,60],[55,59,62],[52,56,59]],ARP=[0,-1,1,-1,2,-1,1,-1,2,-1,3,-1,2,-1,1,-1];
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function musStep(i,t){
- const b=i&15,bar=i>>4&3,ch=CH[bar],g=MG;
+ const b=i&15,bar=i>>4&3,lv=st==='play'||st==='dying'?tension:0,ch=(lv>1?CHM:CH)[bar],g=MG;
+ if(lv>=1){if(b%2===0)vNoise(t,.03,.05,'highpass',8000,8000,.7,g);if(b%2===1&&b!==3&&b!==11){const f=mtof(ch[0]-24+(b%4===1?12:0));vOsc(t,'square',f,f,.07,.05,g)}if(b===6||b===14)for(const n of ch){const f=mtof(n+12);vOsc(t,'square',f,f,.05,.018,g)}}
+ if(lv>=2){if(b%4===0){const f=mtof(ch[0]+24+((b>>2)%2));vOsc(t,'square',f,f,.09,.03,g)}if(bar===3&&b>=12)vNoise(t,.06,.16,'bandpass',1800,1800,.8,g);if(b===10)vOsc(t,'sine',140,45,.16,.35,g)}
  if(b%4===0)vOsc(t,'sine',150,45,.18,.42,g);
  if(b===4||b===12)vNoise(t,.12,.22,'bandpass',1500,1500,.8,g);
  if(b%2===1)vNoise(t,.035,.07,'highpass',7000,7000,.7,g);
@@ -263,7 +273,7 @@ function musStep(i,t){
  const a=(i>>6)&1?ARP[15-b]:ARP[b];
  if(a>=0){const f=mtof(a===3?ch[0]+24:ch[a]+12);vOsc(t,'sine',f,f,.22,.055,g);vOsc(t,'sine',f*2.76,f*2.76,.1,.012,g)}
 }
-function musTick(){if(!AC||!MUS.on)return;while(MUS.next<AC.currentTime+.15){if(!muted)try{musStep(MUS.step,MUS.next)}catch(e){}MUS.step++;MUS.next+=SPB}}
+function musTick(){if(!AC||!MUS.on)return;while(MUS.next<AC.currentTime+.15){if((MUS.step&3)===0)MUS.spb=60/BPM[st==='play'||st==='dying'?tension:0]/4;if(!muted)try{musStep(MUS.step,MUS.next)}catch(e){}MUS.step++;MUS.next+=MUS.spb}}
 function musicSet(on){on=on&&!muted&&!!AC;if(on===MUS.on)return;MUS.on=on;clearInterval(MUS.id);if(on){MUS.next=AC.currentTime+.08;MUS.id=setInterval(musTick,30)}}
 const buzz=p=>{try{if(muted||!navigator.vibrate||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;navigator.vibrate(p)}catch(e){}};
 
@@ -276,7 +286,7 @@ function resize(){
  GY=LH-sB-Math.max(56,LH*.085);TOP=sT+96;
  FH=clamp((GY-TOP)/12.5,34,46);EY=TOP+(GY-TOP)*.56;
  let y=0;for(const b of blocks){b.h=hOf(b.k,b.L);if(b.landed){b.y=y}y=b.y+b.h}
- drawBG();
+ ICON={};drawBG();
 }
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function drawBG(){
@@ -299,6 +309,53 @@ function tree(c,x,y,s,R){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#5a
 function star(c,x,y,r1,r2,n=5,a0=-Math.PI/2){c.beginPath();for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=a0+i*Math.PI/n;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath()}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
+/* ---------- food icons ---------- */
+const DRAW={
+ f0(c){c.fillStyle='#7a4a1c';c.beginPath();c.moveTo(-.02,-.2);c.quadraticCurveTo(.01,-.34,.07,-.41);c.lineTo(.1,-.38);c.quadraticCurveTo(.05,-.3,.04,-.2);c.closePath();c.fill();
+  const g=c.createRadialGradient(-.12,-.06,.04,0,.05,.44);g.addColorStop(0,'#ff8a8a');g.addColorStop(.55,'#e0222f');g.addColorStop(1,'#9e0f1c');c.fillStyle=g;
+  c.beginPath();c.moveTo(0,-.16);c.bezierCurveTo(.2,-.31,.45,-.13,.39,.12);c.bezierCurveTo(.34,.37,.14,.43,0,.36);c.bezierCurveTo(-.14,.43,-.34,.37,-.39,.12);c.bezierCurveTo(-.45,-.13,-.2,-.31,0,-.16);c.fill();
+  c.lineWidth=.035;c.strokeStyle='#6e0a13';c.stroke();
+  c.fillStyle='#4cbf4a';c.beginPath();c.ellipse(.16,-.31,.13,.06,-.5,0,7);c.fill();c.strokeStyle='#23772a';c.lineWidth=.025;c.stroke();
+  c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-.19,-.03,.06,.12,.4,0,7);c.fill()},
+ f1(c){c.rotate(-.4);const w=.6,h=.17,r=.13;c.beginPath();c.rect(-w/2,-h/2,w,h);for(const[x,y]of[[-w/2,-.1],[-w/2,.1],[w/2,-.1],[w/2,.1]]){c.moveTo(x+r,y);c.arc(x,y,r,0,7)}
+  const g=c.createLinearGradient(0,-.24,0,.24);g.addColorStop(0,'#9af5b0');g.addColorStop(1,'#259246');c.fillStyle=g;c.fill();c.lineWidth=.035;c.strokeStyle='#135a28';c.stroke();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=.035;for(let x=-.18;x<=.19;x+=.12){c.beginPath();c.moveTo(x,-.06);c.lineTo(x+.04,.06);c.stroke()}},
+ f2(c){for(const[a,dy,col]of[[-.38,-.1,'#a85628'],[.22,.13,'#8a3f1d']]){c.save();c.translate(0,dy);c.rotate(a);
+  c.beginPath();c.moveTo(-.4,-.08);c.quadraticCurveTo(-.1,-.16,.1,-.08);c.quadraticCurveTo(.3,-.01,.4,-.07);c.lineTo(.38,.08);c.quadraticCurveTo(.2,.15,0,.08);c.quadraticCurveTo(-.2,0,-.4,.08);c.closePath();
+  c.fillStyle=col;c.fill();c.lineWidth=.03;c.strokeStyle='#45190a';c.stroke();
+  c.strokeStyle='rgba(255,200,150,.6)';c.lineWidth=.022;c.beginPath();c.moveTo(-.3,0);c.lineTo(-.06,-.035);c.moveTo(.05,.02);c.lineTo(.3,0);c.stroke();c.restore()}},
+ f3(c){const w=.56,tp=-.24,bt=.3,ry=.08;
+  const g=c.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#94a2b3');g.addColorStop(.35,'#f6f9fc');g.addColorStop(1,'#7a8798');
+  c.fillStyle=g;c.beginPath();c.moveTo(-w/2,tp);c.lineTo(-w/2,bt);c.ellipse(0,bt,w/2,ry,0,Math.PI,0,true);c.lineTo(w/2,tp);c.closePath();c.fill();
+  c.fillStyle='#e23a45';c.fillRect(-w/2,-.08,w,.25);
+  c.fillStyle='#fff';c.beginPath();c.ellipse(0,.08,.065,.05,0,0,7);for(const[x,y]of[[-.075,0],[-.028,-.035],[.028,-.035],[.075,0]]){c.moveTo(x+.026,y);c.arc(x,y,.026,0,7)}c.fill();
+  c.strokeStyle='#5f6b7b';c.lineWidth=.03;c.beginPath();c.moveTo(-w/2,tp);c.lineTo(-w/2,bt);c.moveTo(w/2,tp);c.lineTo(w/2,bt);c.stroke();c.beginPath();c.ellipse(0,bt,w/2,ry,0,0,Math.PI);c.stroke();
+  c.fillStyle='#dfe6ee';c.beginPath();c.ellipse(0,tp,w/2,ry,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(0,tp,w/2-.06,ry-.028,0,0,7);c.stroke()},
+ bag(c){c.beginPath();c.moveTo(-.31,-.25);for(let i=1;i<=6;i++)c.lineTo(-.31+i*.103,-.25-(i%2?.06:0));c.lineTo(.35,.37);c.quadraticCurveTo(0,.44,-.35,.37);c.closePath();
+  const g=c.createLinearGradient(-.32,0,.32,0);g.addColorStop(0,'#f06292');g.addColorStop(.5,'#ffc4d8');g.addColorStop(1,'#d63a70');c.fillStyle=g;c.fill();c.lineWidth=.035;c.strokeStyle='#7d1840';c.stroke();
+  c.fillStyle='#ffd23f';c.fillRect(-.31,-.2,.62,.06);c.fillStyle='#fff';c.beginPath();c.arc(0,.1,.17,0,7);c.fill();c.strokeStyle='#7d1840';c.lineWidth=.025;c.stroke();
+  c.save();c.translate(0,.1);c.scale(.45,.45);c.rotate(.4);DRAW.f1(c);c.restore()},
+ bucket(c){c.save();c.translate(-.15,-.22);c.scale(.48,.48);DRAW.f0(c);c.restore();c.save();c.translate(.15,-.25);c.scale(.52,.52);c.rotate(.9);DRAW.f1(c);c.restore();c.save();c.translate(0,-.17);c.scale(.5,.5);DRAW.f2(c);c.restore();
+  c.strokeStyle='#8a5a00';c.lineWidth=.04;c.beginPath();c.arc(0,-.08,.38,Math.PI*1.08,Math.PI*1.92);c.stroke();
+  const g=c.createLinearGradient(-.38,0,.38,0);g.addColorStop(0,'#d99a1a');g.addColorStop(.45,'#ffe680');g.addColorStop(1,'#c07f0a');c.fillStyle=g;
+  c.beginPath();c.moveTo(-.38,-.1);c.lineTo(.38,-.1);c.lineTo(.3,.42);c.lineTo(-.3,.42);c.closePath();c.fill();c.lineWidth=.035;c.strokeStyle='#7a4f00';c.stroke();
+  c.fillStyle='#fff3b0';c.fillRect(-.4,-.14,.8,.07);c.strokeRect(-.4,-.14,.8,.07);
+  c.fillStyle='#c8192f';c.beginPath();for(let i=0;i<10;i++){const r=i%2?.06:.13,a=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(a)*r,.15+Math.sin(a)*r)}c.closePath();c.fill()},
+ feast(c){c.fillStyle='#8a4b1f';for(const[x,y,r]of[[-.22,-.02,.09],[-.08,-.08,.1],[.08,-.07,.1],[.22,-.01,.09],[0,.02,.1],[-.15,.06,.08],[.15,.06,.08]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  c.fillStyle='rgba(255,200,140,.5)';for(const[x,y]of[[-.1,-.11],[.06,-.1],[.2,-.04]]){c.beginPath();c.arc(x,y,.03,0,7);c.fill()}
+  c.save();c.translate(.02,-.17);c.scale(.75,.75);c.rotate(.35);c.beginPath();const w=.6,h=.16,r=.13;c.rect(-w/2,-h/2,w,h);for(const[x,y]of[[-w/2,-.09],[-w/2,.09],[w/2,-.09],[w/2,.09]]){c.moveTo(x+r,y);c.arc(x,y,r,0,7)}c.fillStyle='#fff8ea';c.fill();c.lineWidth=.04;c.strokeStyle='#a0763c';c.stroke();c.restore();
+  const g=c.createLinearGradient(0,.05,0,.42);g.addColorStop(0,'#d6f8ff');g.addColorStop(1,'#3aa9d6');c.fillStyle=g;
+  c.beginPath();c.moveTo(-.44,.06);c.lineTo(.44,.06);c.quadraticCurveTo(.4,.42,0,.42);c.quadraticCurveTo(-.4,.42,-.44,.06);c.closePath();c.fill();c.lineWidth=.035;c.strokeStyle='#1d6a88';c.stroke();
+  c.fillStyle='#e9fcff';c.beginPath();c.ellipse(0,.06,.44,.05,0,0,7);c.fill();c.stroke();
+  c.fillStyle='#fff';for(const[x,y,r]of[[-.36,-.3,.06],[.38,-.22,.05],[.3,-.38,.04]]){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr2=i%2?r*.35:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}c.closePath();c.fill()}}
+};
+let ICON={};
+function drawIcon(key,n){const k=document.createElement('canvas');k.width=k.height=n;const c=k.getContext('2d');c.scale(n,n);c.translate(.5,.5);c.lineJoin='round';DRAW[key](c);return k}
+function icon(key,px){px=Math.max(8,Math.round(px));const id=key+'@'+px;return ICON[id]||(ICON[id]=drawIcon(key,Math.ceil(px*S*DPR)))}
+document.querySelectorAll('img[data-food]').forEach(el=>{el.src=drawIcon(el.dataset.food,96).toDataURL()});
+let TINT={};
+function tinted(cos){if(TINT[cos])return TINT[cos];const im=IMG[cos];if(!im.complete||!im.naturalWidth)return null;const k=document.createElement('canvas');k.width=im.naturalWidth;k.height=im.naturalHeight;const c=k.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,35,35,.6)';c.fillRect(0,0,k.width,k.height);return TINT[cos]=k}
+
 /* ---------- blocks ---------- */
 const hOf=(k,L)=>k==='m'?FH*1.2:FH;
 function mk(k,c,L=1){return{id:nid++,k,c,L,h:hOf(k,L),y:0,vy:0,dx:0,held:false,landed:false,fl:0,sq:0,sh:0,seed:Math.random()*1e6|0}}
@@ -311,7 +368,7 @@ function stackH(){let h=0;for(const b of blocks)h+=b.h;return h}
 
 function reset(attract){
  blocks=[];proj=[];parts=[];pops=[];debris=[];cbs=[];drags.clear();
- tilt=0;wob=0;wobV=0;shake=0;T=TIME;elapsed=0;spawnT=attract?1:1.2;score=0;streak=0;bestStreak=0;maxL=0;eaten=0;chain=0;lastMerge=-9;dang=false;demoN=0;megaT=0;lastAtk=-9;
+ tilt=0;wob=0;wobV=0;shake=0;T=TIME;elapsed=0;spawnT=attract?1:1.2;score=0;streak=0;bestStreak=0;maxL=0;eaten=0;chain=0;lastMerge=-9;dang=false;demoN=0;megaT=0;lastAtk=-9;tension=0;flashT=0;
  const a=COS.slice().sort(()=>Math.random()-.5);E=[mkE(-1,a[0]),mkE(1,a[1])];
  let y=0;
  for(let i=0,n=attract?6:7;i<n;i++){let c;do{c=i<4?pick([E[0].want,E[1].want,Math.random()*4|0]):Math.random()*4|0}while(i>=2&&blocks[i-1].c===c&&blocks[i-2].c===c);const b=mk('n',c);b.y=y;b.landed=true;y+=b.h;blocks.push(b)}
@@ -382,21 +439,21 @@ function resolve(cb){
  const y0=grp[0].y,ld=grp[0].landed,yT=grp[grp.length-1].y+grp[grp.length-1].h,p=toS(0,-(y0+yT)/2);
  let seg=[],pts=0,big='',col='#ffd23f',small='',mega=false;
  if(cb.type==='c'){
-  const t=pwOn('up')?2:1,nb=mk('m',-1,t),nc=grp.filter(b=>b.k==='n').length;nb.fl=1;
+  const t=pwOn('up')?2:1,nb=mk('m',-1,t),nc=grp.filter(b=>b.k==='n').length;nb.fl=1;nb.food=cb.v;
   seg=[...grp.filter(b=>b.k==='m'),nb].sort((a,b)=>b.L-a.L);
   for(const b of grp)if(b.k==='n'){const q=toS(0,-(b.y+b.h/2));burst(q.x,q.y,COL[b.c].b,8,220,500,[3,6])}
-  pts=100*nc;big=`合體！${TIER[t].n}色閃亮樓層`;maxL=Math.max(maxL,t);
-  if(grp.some(b=>b.k==='m'))small='隔著閃亮樓層連起來了！';
+  pts=100*nc;big=t===1?`合體！大${COL[cb.v].f}`:`合體！${TN[t]}`;maxL=Math.max(maxL,t);
+  if(grp.some(b=>b.k==='m'))small='隔著閃亮零食連起來了！';
   sparkle(p.x,p.y,COL[cb.v].b,18);SFX.combo(nc);
  }else if(cb.type==='u'){
   const t=cb.v;
   if(t>=4){for(const b of grp){const q=toS(0,-(b.y+b.h/2));sparkle(q.x,q.y,'#bff4ff',14)}pts=20000;big='鑽石三連！超級時間';col='#bff4ff';mega=true}
-  else{const nb=mk('m',-1,t+1);nb.fl=1;seg=[nb];pts=[0,0,500,1500,5000][t+1];big=`升級！${TIER[t+1].n}色閃亮樓層`;maxL=Math.max(maxL,t+1);sparkle(p.x,p.y,TIER[t+1].b,24)}
+  else{const nb=mk('m',-1,t+1);nb.fl=1;seg=[nb];pts=[0,0,500,1500,5000][t+1];big=`升級！${TN[t+1]}`;maxL=Math.max(maxL,t+1);sparkle(p.x,p.y,TIER[t+1].b,24)}
   SFX.combo(t+4);
  }else{
   for(const b of grp)crumble(b);
   let up=0;for(const b of blocks)if(b.k==='m'&&b.L<4&&!b.cb){b.L++;b.fl=1;up++;maxL=Math.max(maxL,b.L)}
-  pts=500;big='施工完成！';col='#ffe3a3';small=up?`${up} 層閃亮樓層升一級`:'';SFX.combo(5);
+  pts=500;big='施工完成！';col='#ffe3a3';small=up?`${up} 份閃亮零食升一級`:'';SFX.combo(5);
  }
  blocks.splice(s,grp.length,...seg);
  let y=y0;for(const b of seg){b.y=y;b.vy=0;b.landed=ld;b.cb=0;y+=b.h}
@@ -458,12 +515,13 @@ function eat(e,b){
   streak++;const sm=1+Math.min(streak,20)*.1,pts=Math.round(50*sm*k/10)*10;score+=pts;e.m+=.12;
   pop(mx,py,`+${pts}`,all?'#ffd23f':'#fff',22);SFX.chomp();SFX.good(streak);
  }else{
-  streak=0;e.sh=.5;e.m-=.25;
+  streak=0;e.sh=.9;e.mad=1.5;e.m-=.25;flashT=.16;shake=Math.max(shake,.4);
   if(!pwOn('solid')){tilt+=d*.07;wobV+=d*2}
-  pop(mx,py,'呸！','#ff6b6b',32);
+  pop(mx,py,'呸！','#ff6b6b',34);
+  for(let i=0;i<10;i++)parts.push({x:mx+rnd(-30,30),y:p.y-eH(e)*.35,vx:rnd(-60,60),vy:rnd(-150,-70),r:rnd(6,12),c:'rgba(240,240,250,.75)',l:rnd(.5,.9),m:.9,g:-60});
   if(mode==='timed'||st==='tut'){T=Math.max(0,T-3);pop(mx,py-34,'-3 秒','#ff8a8a',22)}else e.m-=.08;
   for(let i=0;i<10;i++)parts.push({x:mx,y:my,vx:-d*rnd(120,320),vy:rnd(-260,-60),r:rnd(2,4.5),c:C,l:rnd(.5,.9),m:.9,g:900});
-  SFX.bad();buzz([20,40,20]);
+  SFX.bad();SFX.thunder();buzz([60,30,90]);
  }
  bestStreak=Math.max(bestStreak,streak);
  e.m=clamp(e.m,0,1);
@@ -480,7 +538,7 @@ function power(e,dur){
 }
 function angry(e){
  e.ang=1.6;
- toast(`${CN[e.cos]} 生氣了！`,`快餵她${COL[e.want].n}色樓層消氣，不然她要撞大樓了`,e.cos,2200);SFX.warn();buzz([30,30,30]);
+ toast(`${CN[e.cos]} 生氣了！`,`快餵她${COL[e.want].f}消氣，不然她要撞大樓了`,e.cos,2200);SFX.warn();buzz([30,30,30]);
 }
 function attack(e){
  const d=-e.side;e.ang=0;e.lg=.45;e.m=.5;streak=0;lastAtk=time;
@@ -570,6 +628,7 @@ function update(dt){
   e.m=Math.max(0,e.m-.02*dt);
   if(e.m<=0)angry(e);
  }
+ {const r=stackH()/(GY-TOP),tg=r>=.67?2:r>=.34?1:0;if(tg>tension){tension=tg;SFX.tense(tension)}else if(tension>0&&r<(tension===2?.6:.27))tension--}
  if(a>.6&&!dang){dang=true;SFX.warn();toast('大樓快倒了！','往另一邊滑、或做出合體把它扶正','',2200)}
  if(a<.45)dang=false;
  if(Math.abs(tilt)>=1)collapse();
@@ -600,19 +659,19 @@ function endGame(){
  const cz=endCause==='time'?'時間到！':endCause==='atk'?'被 Hime 撞倒了！':'大樓倒了！';
  $('oc').textContent=tm?cz:`${cz}撐了 ${fmt(elapsed)}`;$('ot').textContent=rt;
  $('os').textContent=score.toLocaleString();$('onb').hidden=!nb;$('ob').textContent=curBest().toLocaleString();
- $('o1').textContent=eaten;$('o2').textContent=maxL?TIER[maxL].n:'—';$('o3').textContent=bestStreak;
+ $('o1').textContent=eaten;$('o2').textContent=maxL?TN[maxL]:'—';$('o3').textContent=bestStreak;
  $('oimg').src=SP[E[score>=15000?1:0].cos].d;$('mb').textContent=curBest().toLocaleString();
  ui();
 }
 function updFx(dt){
  for(const b of blocks){if(!b.held)b.dx+=(0-b.dx)*Math.min(1,dt*16);if(b.sq>0)b.sq=Math.max(0,b.sq-dt*5);if(b.fl>0)b.fl=Math.max(0,b.fl-dt*2.5);if(b.sh>0)b.sh-=dt}
  for(const e of E){
-  e.ch=Math.max(0,e.ch-dt);e.sh=Math.max(0,e.sh-dt);
+  e.ch=Math.max(0,e.ch-dt);e.sh=Math.max(0,e.sh-dt);e.mad=Math.max(0,(e.mad||0)-dt);
   if(e.sp){e.spT-=dt;if(e.spT<=0){
    if(e.sp==='out'){e.sp='gone';e.spT=.75}
    else if(e.sp==='gone'){e.sp='in';e.spT=.45;e.prev=e.cos;e.cos=e.next;e.want=COS.indexOf(e.next);e.next='';e.m=Math.max(e.m,.5);
     if(st==='play'||st==='tut')SFX.enter();
-    if(st==='play')toast(`換裝登場：${CN[e.cos]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].n}色樓層`,e.cos,2000)}
+    if(st==='play')toast(`換裝登場：${CN[e.cos]}`,`現在${e.side<0?'左':'右'}邊想吃${COL[e.want].f}`,e.cos,2000)}
    else e.sp=''}}
   if(e.swapAt>0){e.swapAt-=dt;if(e.swapAt<=0){e.swapAt=0;swap(e)}}
   if(e.pt>0){e.pt-=dt;if(e.pt<=0){e.pt=0;e.pw=''}}
@@ -621,7 +680,7 @@ function updFx(dt){
  if(megaT>0)megaT=Math.max(0,megaT-dt);
  for(let i=proj.length-1;i>=0;i--){const q=proj[i];q.t+=dt/q.dur;if(q.t>=1){proj.splice(i,1);if(q.off||(q.e.sp&&q.e.sp!=='in')){if(st==='play')pop(q.e.side<0?46:LW-46,q.sy,'丟掉了','#cfd6e6',16)}else eat(q.e,q.b)}}
  wobV+=(-wob*55-wobV*5)*dt;wob+=wobV*dt;
- shake=Math.max(0,shake-dt*1.6);
+ shake=Math.max(0,shake-dt*1.6);flashT=Math.max(0,flashT-dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt;if(p.l<=0){parts.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
  if(parts.length>320)parts.splice(0,parts.length-320);
  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.l-=dt;p.y-=38*dt;if(p.l<=0)pops.splice(i,1)}
@@ -685,19 +744,22 @@ function drawFloor(c,b,x,y,w,h){
   const T=TIER[b.L],g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,T.a);g.addColorStop(.5,T.b);g.addColorStop(1,T.a);
   F=box(c,x,y,w,h,D,g,T.tp,T.sd,T.d);
   c.save();c.beginPath();c.rect(F.fx,F.fy,F.fw,F.fh);c.clip();const sx=F.fx+((time*170+b.seed)%(F.fw+120))-60,sg=c.createLinearGradient(sx-26,0,sx+26,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.6)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillRect(F.fx,F.fy,F.fw,F.fh);c.restore();
-  emblem(c,b.L,F.fx+F.fw/2,F.fy+F.fh/2,Math.min(F.fh*.95,F.fw*.42),T.d,'rgba(255,255,255,.75)');
+  const key=b.L===1?'f'+(b.food>=0?b.food:b.seed&3):['','','bag','bucket','feast'][b.L],isz=Math.min(F.fh*1.22,F.fw*.62);
+  c.drawImage(icon(key,isz),F.fx+F.fw/2-isz/2,F.fy+F.fh/2-isz/2+Math.sin(time*3+b.seed)*1.2,isz,isz);
   c.globalAlpha=.55+.35*Math.sin(time*6+b.seed);c.lineWidth=2.5;c.strokeStyle='#fff3b0';hexPath(c,x-2,y-2,w+4,h+4,D);c.stroke();c.globalAlpha=1;
   for(let i=0;i<2;i++){const ph=(time*1.3+i*.5+b.seed%7*.1)%1;plus(c,i?F.fx+F.fw-9:F.fx+9,F.fy+F.fh*(i?.3:.7),3+4*Math.sin(ph*Math.PI),Math.sin(ph*Math.PI))}
  }else{
   const C=COL[b.c];F=box(c,x,y,w,h,D,C.b,C.tp,C.sd,C.d);
-  c.fillStyle='rgba(255,255,255,.28)';c.fillRect(F.fx,F.fy,F.fw,2.5);c.fillStyle='rgba(0,0,0,.16)';c.fillRect(F.fx,F.fy+F.fh-5,F.fw,5);
-  glass(c,F.fx,F.fy,F.fw,F.fh,b.c===3?'#b8c4d4':'#fff');
+  const px=F.fx+6,py=F.fy+4,pw=F.fw-12,ph=F.fh-9;
+  rr(c,px,py,pw,ph,6);c.fillStyle=C.pn;c.fill();c.lineWidth=1.3;c.strokeStyle=C.d;c.stroke();
+  const n=4,sp=pw/n,sz=Math.min(ph*1.12,sp*1.1),im=icon('f'+b.c,sz);
+  for(let k=0;k<n;k++){const r=((b.seed>>(k*2))&3)-1.5;c.save();c.translate(px+sp*(k+.5),py+ph/2+1);c.rotate(r*.14);c.drawImage(im,-sz/2,-sz/2,sz,sz);c.restore()}
  }
  if(b.fl>0){hexPath(c,x,y,w,h,D);c.fillStyle=`rgba(255,255,255,${b.fl*.8})`;c.fill()}
  if(b.held){hexPath(c,x,y,w,h,D);c.fillStyle='rgba(255,255,255,.42)';c.fill()}
  if(b.cb){hexPath(c,x,y,w,h,D);c.fillStyle=Math.sin(time*26)>0?'rgba(255,255,255,.72)':'rgba(255,190,200,.45)';c.fill()}
 }
-function miniFloor(c,x,y,w,h,ci){const C=COL[ci];rr(c,x,y,w,h,4);c.fillStyle=C.b;c.fill();c.lineWidth=2;c.strokeStyle=C.d;c.stroke();c.fillStyle=C.t;c.font=`${Math.round(h*.72)}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(C.n+'色',x+w/2,y+h/2+1)}
+function miniFloor(c,x,y,w,h,ci){const C=COL[ci];rr(c,x,y,w,h,5);c.fillStyle=C.pn;c.fill();c.lineWidth=2;c.strokeStyle=C.d;c.stroke();const s=h*1.35;c.drawImage(icon('f'+ci,s),x+1,y+h/2-s/2,s,s);c.fillStyle=ci===3?'#3a4658':C.d;c.font=`${Math.round(h*.72)}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(C.f,x+s+(w-s)/2-1,y+h/2+1)}
 function heart(c,x,y,r){c.beginPath();c.moveTo(x,y+r*.9);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.4,x,y-r*.5);c.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.2,x,y+r*.9);c.closePath()}
 function drawE(e){
  if(e.sp==='gone')return;
@@ -705,33 +767,46 @@ function drawE(e){
  let slide=0;if(e.sp==='in'){const k=1-e.spT/.45;slide=e.side*170*Math.pow(1-k,3)}
  let sx=1,sy=1,ox=0,oy=Math.sin(time*(sl?1:2.2)+e.bob)*4,rot=-e.side*.07;
  if(e.ch>0){const k=Math.sin((1-e.ch/.42)*Math.PI*3);sx=1+.07*k;sy=1-.09*k}
- if(e.sh>0)ox=Math.sin(e.sh*55)*8*Math.min(1,e.sh);
+ if(e.sh>0)ox=Math.sin(e.sh*60)*12*Math.min(1,e.sh);
  if(e.lg>0)ox+=-e.side*40*Math.sin((1-e.lg/.45)*Math.PI);
  if(sl)rot+=e.side*.2;
  if(an){ox+=Math.sin(time*45)*4;const g=ctx.createRadialGradient(p.x,p.y,20,p.x,p.y,92);g.addColorStop(0,`rgba(255,60,60,${.35+.25*Math.sin(time*14)})`);g.addColorStop(1,'rgba(255,60,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,92,0,7);ctx.fill()}
  if(pw){rot+=Math.sin(time*9)*.04;const g=ctx.createRadialGradient(p.x,p.y,20,p.x,p.y,95);g.addColorStop(0,'rgba(255,214,90,.55)');g.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,95,0,7);ctx.fill();
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(time*.8);ctx.fillStyle='rgba(255,230,150,.22)';for(let i=0;i<10;i++){ctx.rotate(Math.PI/5);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(100,-12);ctx.lineTo(100,12);ctx.closePath();ctx.fill()}ctx.restore()}
+ const md=e.mad>0||an,mk2=an?1:Math.min(1,e.mad/.3,(1.5-e.mad)/.12);
+ if(md&&!gone){
+  const g=ctx.createRadialGradient(p.x,p.y,10,p.x,p.y,120);g.addColorStop(0,`rgba(25,8,40,${.6*mk2})`);g.addColorStop(1,'rgba(25,8,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,120,0,7);ctx.fill();
+  const cx=clamp(p.x-e.side*4,52,LW-52),cy=p.y-eH(e)/2-84;ctx.globalAlpha=mk2;
+  ctx.fillStyle='#2f3248';for(const[dx,dy,r]of[[-40,8,20],[-16,-6,27],[12,-8,25],[38,6,20],[0,12,24],[-28,14,18],[26,15,18]]){ctx.beginPath();ctx.arc(cx+dx,cy+dy,r,0,7);ctx.fill()}
+  ctx.fillStyle='#4a4f6e';for(const[dx,dy,r]of[[-16,-12,16],[12,-14,15]]){ctx.beginPath();ctx.arc(cx+dx,cy+dy,r,0,7);ctx.fill()}
+  ctx.strokeStyle='rgba(170,200,255,.7)';ctx.lineWidth=2;for(let i=0;i<7;i++){const rx=cx-42+i*14,ry=cy+28+((time*260+i*37)%40);ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+10);ctx.stroke()}
+  const tm=an?(time*1.7)%1:1.5-e.mad,bolt=an?tm<.12:(tm<.16||(tm>.7&&tm<.8));
+  if(bolt){const bx=cx-e.side*44;ctx.fillStyle='#ffe14d';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx+4,cy+16);ctx.lineTo(bx-12,cy+58);ctx.lineTo(bx+1,cy+58);ctx.lineTo(bx-10,cy+112);ctx.lineTo(bx+20,cy+48);ctx.lineTo(bx+6,cy+48);ctx.lineTo(bx+16,cy+16);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.globalAlpha=1;
+ }
  let cos=e.cos,sc=1;
  if(gone)sc=Math.max(.05,e.spT/.35);
  const im=IMG[cos],w=base*sc,h=w*SP[cos].h/SP[cos].w;
  ctx.save();ctx.translate(p.x+ox+slide,p.y+oy);ctx.rotate(rot);ctx.scale(sx,sy);if(sl)ctx.globalAlpha=.82;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,h*.52,w*.38,7,0,0,7);ctx.fill();
  if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h/2,w,h);
+ if(md&&!gone){const tn=tinted(cos);if(tn){ctx.globalAlpha=(an?.45+.25*Math.sin(time*12):.75)*mk2;ctx.drawImage(tn,-w/2,-h/2,w,h);ctx.globalAlpha=1}}
  ctx.restore();
  const eh=eH(e);
  if(gone)return;
- if((e.sh>0||an)&&st!=='dying'&&st!=='over'){const ax=p.x+e.side*-34+ox,ay=p.y-eh*.36;ctx.strokeStyle='#ff3b4f';ctx.lineWidth=3.5;ctx.lineCap='round';for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;ctx.beginPath();ctx.arc(ax+Math.cos(a)*9,ay+Math.sin(a)*9,5,a+2.2,a+4.1);ctx.stroke()}}
+ if((e.sh>0||an||e.mad>0)&&st!=='dying'&&st!=='over'){const big=md?1.7+.25*Math.sin(time*16):1;for(const[ax,ay]of md?[[p.x+e.side*-36+ox,p.y-eh*.34],[p.x+e.side*30+ox,p.y-eh*.1]]:[[p.x+e.side*-34+ox,p.y-eh*.36]]){ctx.strokeStyle='#ff2b40';ctx.lineWidth=3.5*big;ctx.lineCap='round';for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;ctx.beginPath();ctx.arc(ax+Math.cos(a)*9*big,ay+Math.sin(a)*9*big,5*big,a+2.2,a+4.1);ctx.stroke()}}}
  if(st==='dying'&&endCause!=='time'){ctx.fillStyle='#fff';ctx.font=`700 30px ${FNUM}`;ctx.textAlign='center';ctx.fillText('!!',p.x+e.side*-30,p.y-eh*.42)}
  if(sl){ctx.textAlign='center';ctx.textBaseline='middle';for(let i=0;i<3;i++){const t=(time*.7+i/3)%1;ctx.globalAlpha=Math.sin(t*Math.PI);ctx.fillStyle='#e6f2ff';ctx.font=`700 ${12+i*4}px ${FNUM}`;ctx.fillText('Z',p.x-e.side*(22+t*26),p.y-eh*.3-t*30)}ctx.globalAlpha=1}
  // bubble
- const bw=90,bh=44,bxp=clamp(p.x-bw/2,6,LW-6-bw),byp=p.y-eh/2-bh-10+oy*.5,bc=an?'#ff5c5c':pw?'#ffd23f':sl?'#cfe3ff':'#fffaf2';
+ const bw=96,bh=44,bxp=clamp(p.x-bw/2,4,LW-4-bw),byp=p.y-eh/2-bh-10+oy*.5,bc=an||e.mad>0?'#ff5c5c':pw?'#ffd23f':sl?'#cfe3ff':'#fffaf2';
  ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetY=3;rr(ctx,bxp,byp,bw,bh,14);ctx.fillStyle=bc;ctx.fill();ctx.restore();
  ctx.fillStyle=bc;ctx.beginPath();ctx.moveTo(p.x-8,byp+bh-1);ctx.lineTo(p.x+e.side*-2,byp+bh+10);ctx.lineTo(p.x+8,byp+bh-1);ctx.closePath();ctx.fill();
  ctx.textAlign='center';ctx.textBaseline='middle';
- if(an){ctx.fillStyle='#fff';ctx.font=`17px ${FONT}`;ctx.fillText('生氣了！',bxp+bw/2,byp+15);ctx.font=`12px ${FONT}`;ctx.fillText(`快餵${COL[e.want].n}色消氣`,bxp+bw/2,byp+33)}
+ if(an){ctx.fillStyle='#fff';ctx.font=`17px ${FONT}`;ctx.fillText('生氣了！',bxp+bw/2,byp+15);ctx.font=`12px ${FONT}`;ctx.fillText(`快餵${COL[e.want].f}消氣`,bxp+bw/2,byp+33)}
+ else if(e.mad>0){ctx.fillStyle='#fff';ctx.font=`17px ${FONT}`;ctx.fillText('不要這個！',bxp+bw/2,byp+15);ctx.font=`12px ${FONT}`;ctx.fillText(NOPE[e.cos],bxp+bw/2,byp+33)}
  else if(pw){ctx.fillStyle='#7a0d1b';ctx.font=`16px ${FONT}`;ctx.fillText(PW[e.pc].n,bxp+bw/2,byp+15);ctx.font=`700 14px ${FNUM}`;ctx.fillText(`${e.pt.toFixed(1)}s`,bxp+bw/2,byp+33)}
  else if(sl){ctx.fillStyle='#2a3a5a';ctx.font=`15px ${FONT}`;ctx.fillText('睡著了',bxp+bw/2,byp+15);ctx.font=`12px ${FONT}`;ctx.fillText('餵什麼都不生氣',bxp+bw/2,byp+33)}
- else{const hg=e.m<.25&&st==='play';ctx.fillStyle=hg?'#c8192f':'#5a3a2c';ctx.font=`12px ${FONT}`;ctx.fillText(hg?'好餓！想吃':'想吃',bxp+bw/2,byp+11);miniFloor(ctx,bxp+14,byp+20,bw-28,18,e.want)}
+ else{const hg=e.m<.25&&st==='play';ctx.fillStyle=hg?'#c8192f':'#5a3a2c';ctx.font=`12px ${FONT}`;ctx.fillText(hg?'好餓！想吃':'想吃',bxp+bw/2,byp+11);miniFloor(ctx,bxp+10,byp+20,bw-20,18,e.want)}
 }
 function drawMeters(){
  for(const e of E){
@@ -809,6 +884,7 @@ function draw(){
  for(const p of pops){const a=Math.min(1,p.l/.35),sc=p.m-p.l<.12?.6+(p.m-p.l)/.12*.4:1;ctx.globalAlpha=a;ctx.font=`${/[0-9+×]/.test(p.t[0])?'700 ':''}${Math.round(p.sz*sc)}px ${/^[+×0-9]/.test(p.t)?FNUM:FONT}`;const hw=ctx.measureText(p.t).width/2+6,px=clamp(p.x,hw,LW-hw);ctx.lineWidth=5;ctx.strokeStyle='rgba(40,10,20,.85)';ctx.strokeText(p.t,px,p.y);ctx.fillStyle=p.c;ctx.fillText(p.t,px,p.y)}
  ctx.globalAlpha=1;ctx.restore();
  ctx.fillStyle='#fff';ctx.globalAlpha=.8;ctx.beginPath();for(const f of flakes){ctx.moveTo(f.x+f.r,f.y);ctx.arc(f.x,f.y,f.r,0,7)}ctx.fill();ctx.globalAlpha=1;
+ if(flashT>0){ctx.fillStyle=`rgba(235,240,255,${flashT/.16*.4})`;ctx.fillRect(0,0,LW,LH)}
  const a=Math.abs(tilt);
  if(st==='play'&&a>.55){const k=(a-.55)/.45*(.55+.45*Math.sin(time*12)),g=ctx.createRadialGradient(LW/2,LH/2,LH*.3,LW/2,LH/2,LH*.75);g.addColorStop(0,'rgba(255,40,60,0)');g.addColorStop(1,`rgba(255,40,60,${.45*k})`);ctx.fillStyle=g;ctx.fillRect(0,0,LW,LH)}
  if(st==='dying'){const t=1-dieT/(endCause!=='time'?1.9:1.3),sc=Math.min(1,t*5);ctx.save();ctx.translate(LW/2,LH*.36);ctx.scale(sc,sc);ctx.rotate(-.05);ctx.font=`44px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=10;ctx.strokeStyle='#7a0d1b';const s=endCause!=='time'?'轟隆——！':'時間到！';ctx.strokeText(s,0,0);ctx.fillStyle='#fff';ctx.fillText(s,0,0);ctx.restore()}
@@ -848,23 +924,23 @@ function tSet(list){
  cbs=[];
  for(const b of blocks){const p=toS(0,-(b.y+b.h/2));sparkle(p.x,p.y,'#fff',4)}
  blocks=[];let y=0;
- for(const it of list){const b=it==='g'?mk('g',0):typeof it==='object'?mk('m',-1,it.t):mk('n',it);b.y=y;b.landed=true;b.fl=.8;y+=b.h;blocks.push(b)}
+ for(const it of list){const b=it==='g'?mk('g',0):typeof it==='object'?Object.assign(mk('m',-1,it.t),{food:it.f??-1}):mk('n',it);b.y=y;b.landed=true;b.fl=.8;y+=b.h;blocks.push(b)}
 }
 function tAdd(it){const b=it==='g'?mk('g',0):mk('n',it),top=blocks[blocks.length-1];b.y=Math.max(GY+24,top?top.y+top.h+8:0);b.vy=120;blocks.push(b);return b}
 const TUT=[
- {t:'餵 Hime 吃樓層',d:'按住發亮的紅色樓層往右滑，餵給想吃紅色的聖誕老人 Hime。',ok:'餵對顏色就能得分，連續餵對還有連吃加成。',dir:1,
+ {t:'餵 Hime 吃零食',d:'按住發亮的蘋果層往右滑，餵給想吃蘋果的聖誕老人 Hime。',ok:'餵對零食就能得分，連續餵對還有連吃加成。',dir:1,
   go(){tSet([3,1,0,3]);return blocks[2]},done:()=>tutAte},
- {t:'做出合體',d:'再把發亮的紅色樓層往右餵掉，上下的白色樓層就會連成 3 層。',ok:'合體了！同色 3 層變成銅色閃亮樓層，還能把歪掉的大樓扶正一點。',dir:1,
+ {t:'做出合體',d:'再把發亮的蘋果層往右餵掉，上下的罐頭層就會連成 3 層。',ok:'合體了！3 層罐頭變成一個閃亮的大罐頭，還能把歪掉的大樓扶正一點。',dir:1,
   go(){tSet([1,3,0,3,3,1]);return blocks[2]},done:()=>tutAte&&!cbs.length&&blocks.some(b=>b.k==='m')},
- {t:'同色合體會換裝',d:'把棕色樓層往左餵給麋鹿 Hime，3 層紅色就會合體。做出跟 Hime 衣服同色的合體，她就會換裝。',ok:'聖誕老人 Hime 換成雪人 Hime，右邊現在改吃白色了。',dir:-1,
-  go(){tutForce='snowman';tSet([{t:1},0,2,0,0]);return blocks[2]},done:()=>tutAte&&!cbs.length&&E[1].cos==='snowman'&&!E[1].sp&&!E[1].swapAt},
- {t:'隔著閃亮樓層連段',d:'閃亮樓層夾在中間，不會擋住同色合體！把棕色樓層往左餵給麋鹿 Hime，綠色就會隔著兩個銅連成 3 層。',ok:'合體多出的銅跟原本 2 個銅湊成 3 個，馬上升級成銀！這就是連段。',okT:3.4,dir:-1,
-  go(){tSet([0,1,{t:1},{t:1},1,2,1]);return blocks[5]},done:()=>tutAte&&!cbs.length&&blocks.some(b=>b.k==='m'&&b.L===2)},
- {t:'閃亮樓層發動能力',d:'閃亮樓層餵給哪一隻 Hime 都可以：分數大爆發，還會發動她的特殊能力。把銀色樓層往右餵給雪人 Hime 試試。',ok:'雪人 Hime 發動「什麼都吃」：這段時間什麼顏色都吃、分數 ×2。閃亮樓層等級越高，能力持續越久。',okT:3.6,dir:1,
+ {t:'合體她想吃的會換裝',d:'把牛肉乾層往左餵給麋鹿 Hime，3 層蘋果就會合體。合體的剛好是某隻 Hime 想吃的零食，她就會換裝。',ok:'聖誕老人 Hime 換成雪人 Hime，右邊現在改吃罐頭了。',dir:-1,
+  go(){tutForce='snowman';tSet([{t:1,f:3},0,2,0,0]);return blocks[2]},done:()=>tutAte&&!cbs.length&&E[1].cos==='snowman'&&!E[1].sp&&!E[1].swapAt},
+ {t:'隔著閃亮零食連段',d:'閃亮零食夾在中間，不會擋住同種合體！把牛肉乾層往左餵給麋鹿 Hime，潔牙骨就會隔著兩份大零食連成 3 層。',ok:'合體多出的大潔牙骨跟原本 2 份湊成 3 份，馬上升級成零食大禮包！這就是連段。',okT:3.4,dir:-1,
+  go(){tSet([0,1,{t:1,f:3},{t:1,f:0},1,2,1]);return blocks[5]},done:()=>tutAte&&!cbs.length&&blocks.some(b=>b.k==='m'&&b.L===2)},
+ {t:'閃亮零食發動能力',d:'閃亮零食餵給哪一隻 Hime 都可以：分數大爆發，還會發動她的特殊能力。把零食大禮包往右餵給雪人 Hime 試試。',ok:'雪人 Hime 發動「什麼都吃」：這段時間什麼零食都吃、分數 ×2。閃亮零食越大份，能力持續越久。',okT:3.6,dir:1,
   go(){const r=E[1];if(r.cos!=='snowman'){r.sp='';r.next='';r.cos='snowman';r.want=3}let b=blocks.find(x=>x.k==='m'&&x.L===2)||blocks.find(x=>x.k==='m');if(!b){tSet([{t:2}]);b=blocks[0]}return b},done:()=>tutAte},
  {t:'禮物樓',d:'藍色禮物樓從天上掉下來了！往左或往右滑都可以。限時模式 +5 秒，無盡模式 +500 分。',ok:'收到禮物！遊戲中禮物樓會隨機出現。',dir:0,
   go(){return tAdd('g')},done:()=>tutAte},
- {t:'別讓 Hime 生氣',d:'餵錯顏色心情值會下降（限時模式還扣 3 秒），太久沒餵心情也會掉，看兩側的心情管。心情歸零她會生氣去撞大樓！一直往同一邊滑大樓也會歪，歪太多整棟會倒。',info:true,btn:'開始吃！'}
+ {t:'別讓 Hime 生氣',d:'餵錯零食 Hime 會大發脾氣、心情值下降（限時模式還扣 3 秒），太久沒餵心情也會掉，看兩側的心情管。心情歸零她會去撞大樓！一直往同一邊滑大樓也會歪，歪太多整棟會倒。',info:true,btn:'開始吃！'}
 ];
 function tutStart(){ac();helpOpen=false;reset(false);blocks=[];E=[mkE(-1,'reindeer'),mkE(1,'santa')];T=100;st='tut';ui();tutGo(0)}
 function tutGo(i){
@@ -893,7 +969,7 @@ function frame(ts){
  if(st==='play')update(dt);
  else if(st==='menu')updMenu(dt);
  else if(st==='tut')updTut(dt);
- else if(st==='cd'){physics(dt);cdT-=dt;const n=Math.ceil(cdT);if(n!==lastN){lastN=n;const el=$('cdn');el.textContent=n>0?n:'開吃！';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(n>0)SFX.tick()}if(cdT<=-.35){st='play';ui();toast('往左右滑樓層！','餵給想吃那個顏色的 Hime','',2600)}}
+ else if(st==='cd'){physics(dt);cdT-=dt;const n=Math.ceil(cdT);if(n!==lastN){lastN=n;const el=$('cdn');el.textContent=n>0?n:'開吃！';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');if(n>0)SFX.tick()}if(cdT<=-.35){st='play';ui();toast('往左右滑樓層！','餵給想吃那種零食的 Hime','',2600)}}
  else if(st==='dying'){physics(dt);dieT-=dt;if(dieT<=0)endGame()}
  if(st!=='pause')updFx(dt);
  draw();hud();
