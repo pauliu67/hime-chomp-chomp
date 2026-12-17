@@ -19,13 +19,12 @@ try:
     for vvm in pick('*.vvm'):
         with VoiceModelFile.open(vvm) as m:
             metas = m.metas
-            print('VVX-PY:', os.path.basename(vvm), [(c.name, [(s.name, s.id) for s in c.styles]) for c in metas])
             for c in metas:
                 if '満別花丸' in c.name:
                     for s in c.styles:
                         if s.name == '元気': style = s.id
             if style is not None and not getattr(syn, '_vvx_loaded', False):
-                syn.load_voice_model(m); syn._vvx_loaded = True; print('VVX-PY: loaded', vvm, 'style', style); break
+                syn.load_voice_model(m); syn._vvx_loaded = True; print('VVX-PY: loaded', os.path.basename(vvm), [(c.name, [(x.name, x.id) for x in c.styles]) for c in metas], 'style', style); break
     if style is None: raise SystemExit('VVX-PY: 満別花丸 元気 not found')
     q = syn.create_audio_query(TEXT, style)
     print('VVX-PY: query defaults', q.speed_scale, q.pitch_scale, q.intonation_scale, q.volume_scale)
@@ -45,4 +44,4 @@ try:
     print(f'VCLIP-META hanamaru sr={sr} dur={len(pcm)/sr:.2f}s gain={g:.2f} mp3={len(mp3)} b64={len(b)} parts={len(parts)} md5={hashlib.md5(mp3).hexdigest()}')
     for i, p in enumerate(parts): print(f'VCLIP {i:03d} {p}')
 except SystemExit as e: print(e)
-except Exception: print('VVX-PY: ERROR'); traceback.print_exc()
+except Exception: print('VVX-PY: ERROR ' + traceback.format_exc().replace(chr(10), ' | '))
